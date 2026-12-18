@@ -1246,6 +1246,9 @@ body {
         <input type="password" id="login-pwd" placeholder="••••••••">
       </div>
       <button class="btn-auth" onclick="doLogin()">Se connecter</button>
+      <p style="text-align:center;font-size:0.8rem;margin-top:10px">
+        <a href="#" onclick="event.preventDefault();doForgotPassword()" style="color:var(--clay)">Mot de passe oublié ?</a>
+      </p>
       <div class="auth-sep">ou</div>
       <p style="text-align:center;font-size:0.82rem;color:#aaa">
         Pas encore de compte ?
@@ -1370,7 +1373,7 @@ body {
             <div class="form-field"><label>Prénom</label><input type="text" id="pf-fname" placeholder="Prénom"></div>
             <div class="form-field"><label>Nom</label><input type="text" id="pf-lname" placeholder="Nom"></div>
             <div class="form-field"><label>Téléphone</label><input type="tel" id="pf-phone" placeholder="+212 6XX XXX XXX"></div>
-            <div class="form-field"><label>Email</label><input type="email" id="pf-email" placeholder="email@exemple.com"></div>
+            <div class="form-field"><label>Email</label><input type="email" id="pf-email" placeholder="email@exemple.com" readonly title="Email de connexion (non modifiable ici)" style="opacity:0.7"></div>
           </div>
 
           <div class="form-section-title">Activité professionnelle</div>
@@ -1773,108 +1776,185 @@ body {
 // ═══════════════════════════════════════
 //  SUPABASE — Connexion base de données
 // ═══════════════════════════════════════
+// Clé publique (publishable) : elle peut être visible, la sécurité repose
+// sur les règles RLS définies dans supabase/securite.sql.
 const SUPA_URL = "https://skpdhqsvpcwrddjdilox.supabase.co";
 const SUPA_KEY = "sb_publishable_qX4cDjzvaZUFa2r9OGSg1Q_YaE_hPPB";
 
+// ═══════════════════════════════════════
+//  AUTH — Supabase Auth (mots de passe chiffrés côté Supabase)
+// ═══════════════════════════════════════
+const AUTH_STORE = 'm3alam_auth';
+const auth = {
+  session: (() => { try { return JSON.parse(localStorage.getItem(AUTH_STORE) || 'null'); } catch(_) { return null; } })(),
+  _store(s) {
+    if (s && s.access_token) {
+      this.session = {
+        access_token: s.access_token,
+        refresh_token: s.refresh_token,
+        expires_at: s.expires_at || (Math.floor(Date.now()/1000) + (+s.expires_in || 3600)),
+        user: s.user || (this.session && this.session.user) || null,
+      };
+      localStorage.setItem(AUTH_STORE, JSON.stringify(this.session));
+    } else {
+      this.session = null;
+      localStorage.removeItem(AUTH_STORE);
+    }
+  },
+  async _call(method, path, body, token) {
+    try {
+      const res = await fetch(SUPA_URL + '/auth/v1/' + path, {
+        method,
+        headers: { apikey: SUPA_KEY, 'Content-Type': 'application/json', Authorization: 'Bearer ' + (token || SUPA_KEY) },
+        body: body === undefined ? undefined : JSON.stringify(body),
+      });
+      const text = await res.text();
+      let data = {}; try { data = text ? JSON.parse(text) : {}; } catch(_) {}
+      if (!res.ok) return { data: null, error: {
+        status: res.status,
+        code: data.error_code || data.code || data.error || '',
+        message: data.msg || data.error_description || data.message || ('HTTP ' + res.status) } };
+      return { data, error: null };
+    } catch(e) { return { data: null, error: { message: e.message } }; }
+  },
+  _redirect() { return encodeURIComponent(location.origin + location.pathname); },
+  async signIn(email, password) {
+    const r = await this._call('POST', 'token?grant_type=password', { email, password });
+    if (!r.error) this._store(r.data);
+    return r;
+  },
+  async signUp(email, password, meta) {
+    const r = await this._call('POST', 'signup?redirect_to=' + this._redirect(), { email, password, data: meta || {} });
+    if (!r.error && r.data && r.data.access_token) this._store(r.data);
+    return r;
+  },
+  async refresh() {
+    if (!this.session || !this.session.refresh_token) return false;
+    const r = await this._call('POST', 'token?grant_type=refresh_token', { refresh_token: this.session.refresh_token });
+    if (r.error) { if (r.error.status >= 400 && r.error.status < 500) this._store(null); return false; }
+    this._store(r.data);
+    return true;
+  },
+  _refreshing: null,
+  async ensureFresh() {
+    if (!this.session) return false;
+    if (this.session.expires_at - 60 > Date.now()/1000) return true;
+    if (!this._refreshing) this._refreshing = this.refresh().finally(() => { this._refreshing = null; });
+    return this._refreshing;
+  },
+  async signOut() {
+    const t = this.session && this.session.access_token;
+    this._store(null);
+    if (t) await this._call('POST', 'logout', {}, t);
+  },
+  recover(email) { return this._call('POST', 'recover?redirect_to=' + this._redirect(), { email }); },
+  updatePassword(password) { return this._call('PUT', 'user', { password }, this.session && this.session.access_token); },
+  async fetchUser(token) {
+    const r = await this._call('GET', 'user', undefined, token);
+    return r.error ? null : r.data;
+  },
+  uid() { return (this.session && this.session.user && this.session.user.id) || null; },
+};
+setInterval(() => { auth.ensureFresh(); }, 60 * 1000);
+
+// Requête REST vers Supabase avec le jeton de l'utilisateur connecté
+async function supaRequest(method, url, body, extraHeaders) {
+  await auth.ensureFresh();
+  const tok = auth.session && auth.session.access_token;
+  const headers = {
+    apikey: SUPA_KEY,
+    Authorization: 'Bearer ' + (tok || SUPA_KEY),
+    'Content-Type': 'application/json',
+    Prefer: 'return=representation',
+    ...(extraHeaders || {}),
+  };
+  try {
+    const res = await fetch(url, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) });
+    const text = await res.text();
+    let data = null; try { data = text ? JSON.parse(text) : null; } catch(_) { data = text; }
+    if (!res.ok) return { data: null, error: (data && typeof data === 'object') ? data : { message: 'HTTP ' + res.status } };
+    return { data, error: null };
+  } catch(e) {
+    return { data: null, error: { message: e.message } };
+  }
+}
+
 // Client REST direct - pas besoin du SDK
 const supa = {
-  _url: SUPA_URL,
-  _key: SUPA_KEY,
-  _headers: {
-    'apikey': SUPA_KEY,
-    'Authorization': 'Bearer ' + SUPA_KEY,
-    'Content-Type': 'application/json',
-    'Prefer': 'return=representation'
-  },
-  from(table) {
-    return new SupaTable(this._url, this._key, this._headers, table);
-  }
+  from(table) { return new SupaTable(table); },
+  rpc(fn, args) { return supaRequest('POST', SUPA_URL + '/rest/v1/rpc/' + fn, args || {}); },
 };
 
 class SupaTable {
-  constructor(url, key, headers, table) {
-    this._base = url + '/rest/v1/' + table;
-    this._headers = headers;
-    this._table = table;
+  constructor(table) {
+    this._base = SUPA_URL + '/rest/v1/' + table;
     this._filters = [];
     this._selectCols = '*';
     this._orderCol = null;
     this._orderAsc = true;
-    this._isCount = false;
-    this._isHead = false;
+    this._method = 'GET';
+    this._body = undefined;
+    this._prefer = null;
   }
   select(cols, opts) {
     this._selectCols = cols || '*';
-    if (opts && opts.count) this._isCount = true;
-    if (opts && opts.head) this._isHead = true;
+    if (opts && opts.count) this._prefer = 'count=exact';
     return this;
   }
   eq(col, val) { this._filters.push(col + '=eq.' + encodeURIComponent(val)); return this; }
   order(col, opts) { this._orderCol = col; this._orderAsc = !(opts && opts.ascending === false); return this; }
   single() { this._single = true; return this; }
+  insert(row) { this._method = 'POST'; this._body = row; return this; }
+  upsert(row) { this._method = 'POST'; this._body = row; this._prefer = 'resolution=merge-duplicates,return=representation'; return this; }
+  update(row) { this._method = 'PATCH'; this._body = row; return this; }
+  delete() { this._method = 'DELETE'; return this; }
   _buildUrl() {
-    let url = this._base + '?select=' + encodeURIComponent(this._selectCols);
-    this._filters.forEach(f => url += '&' + f);
-    if (this._orderCol) url += '&order=' + this._orderCol + (this._orderAsc ? '.asc' : '.desc');
-    return url;
+    const q = [];
+    if (this._method === 'GET') q.push('select=' + encodeURIComponent(this._selectCols));
+    if (this._method !== 'POST') this._filters.forEach(f => q.push(f));
+    if (this._method === 'GET' && this._orderCol) q.push('order=' + this._orderCol + (this._orderAsc ? '.asc' : '.desc'));
+    return this._base + (q.length ? '?' + q.join('&') : '');
   }
-  async _exec(method, body) {
-    const opts = { method, headers: {...this._headers} };
-    if (this._isCount) opts.headers['Prefer'] = 'count=exact';
-    if (body) opts.body = JSON.stringify(body);
-    const url = this._buildUrl();
-    try {
-      const res = await fetch(url, opts);
-      const text = await res.text();
-      if (!res.ok) {
-        const err = text ? JSON.parse(text) : {message: 'HTTP ' + res.status};
-        return { data: null, error: err };
-      }
-      const data = text ? JSON.parse(text) : null;
-      return { data: this._single ? (Array.isArray(data) ? data[0] : data) : data, error: null };
-    } catch(e) {
-      return { data: null, error: {message: e.message} };
-    }
-  }
-  then(resolve) { return this._exec('GET').then(resolve); }
-  upsert(row, opts) {
-    const headers = {...this._headers, 'Prefer': 'resolution=merge-duplicates,return=representation'};
-    return fetch(this._base, { method: 'POST', headers, body: JSON.stringify(row) })
-      .then(r => r.text().then(t => r.ok ? {data:t?JSON.parse(t):null,error:null} : {data:null,error:t?JSON.parse(t):{message:'HTTP '+r.status}}));
-  }
-  insert(row) {
-    return fetch(this._base, { method: 'POST', headers: this._headers, body: JSON.stringify(row) })
-      .then(r => r.text().then(t => r.ok ? {data:t?JSON.parse(t):null,error:null} : {data:null,error:t?JSON.parse(t):{message:'HTTP '+r.status}}));
-  }
-  update(row) { this._updateRow = row; return this; }
-  delete() { this._del = true; return this; }
   then(resolve, reject) {
-    let p;
-    if (this._updateRow !== undefined) {
-      const url = this._buildUrl();
-      p = fetch(url, { method: 'PATCH', headers: this._headers, body: JSON.stringify(this._updateRow) })
-        .then(r => r.text().then(t => r.ok ? {data:t?JSON.parse(t):null,error:null} : {data:null,error:t?JSON.parse(t):{message:'HTTP '+r.status}}));
-    } else if (this._del) {
-      const url = this._buildUrl();
-      p = fetch(url, { method: 'DELETE', headers: this._headers })
-        .then(r => r.ok ? {error:null} : {error:{message:'HTTP '+r.status}});
-    } else {
-      p = this._exec('GET');
-    }
+    const p = supaRequest(this._method, this._buildUrl(), this._body, this._prefer ? { Prefer: this._prefer } : undefined)
+      .then(r => (r.error || !this._single) ? r : { data: Array.isArray(r.data) ? (r.data[0] || null) : r.data, error: null });
     return p.then(resolve, reject);
   }
+}
+
+// ═══════════════════════════════════════
+//  SÉCURITÉ — affichage sans injection de code
+// ═══════════════════════════════════════
+function esc(v) {
+  return String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
+}
+// Argument texte sûr pour un attribut onclick="fn(...)"
+function jsArg(v) { return esc(JSON.stringify(String(v == null ? '' : v))); }
+// N'accepte que des images https ou data:image (pour url(...) et src)
+function safeImg(u) {
+  return /^(https:\/\/|data:image\/(png|jpe?g|gif|webp);base64,)[^\s"'()<>\\]+$/i.test(u || '') ? u : '';
+}
+function fbUrl(v) {
+  v = String(v || '').trim();
+  if (/^https?:\/\//i.test(v)) return v;
+  if (/^(www\.|m\.)?(facebook|fb)\.com\//i.test(v)) return 'https://' + v;
+  return 'https://facebook.com/' + v.replace(/^@/, '');
 }
 
 // Cache local pour performance
 const DB = { artisans:[], users:[], reviews:[] };
 
+function normalizeArtisan(a) {
+  let skills = a.skills;
+  if (!Array.isArray(skills)) { try { skills = JSON.parse(skills || '[]'); } catch(_) { skills = []; } }
+  return { ...a, skills: Array.isArray(skills) ? skills : [] };
+}
+
 // Charger tous les artisans depuis Supabase
 async function loadArtisans() {
   const { data, error } = await supa.from('artisans').select('*').order('created_at', {ascending:false});
   if (!error && data) {
-    DB.artisans = data.map(a => ({
-      ...a, skills: Array.isArray(a.skills) ? a.skills : JSON.parse(a.skills||'[]')
-    }));
+    DB.artisans = data.map(normalizeArtisan);
     displayedArtisans = [...DB.artisans];
   }
   return DB.artisans;
@@ -1889,34 +1969,30 @@ async function loadReviews(artisanId) {
 // Charger toutes les reviews
 async function loadAllReviews() {
   const { data } = await supa.from('reviews').select('*');
-  if (data) DB.reviews = data;
+  if (data) DB.reviews = data.map(r => ({ ...r, artisanId: r.artisan_id }));
   return DB.reviews;
 }
 
-// Sauvegarder ou mettre à jour un artisan
-async function saveArtisan(artisan) {
-  const row = {...artisan, skills: JSON.stringify(artisan.skills||[]) };
-  const { error } = await supa.from('artisans').upsert(row, {onConflict:'id'});
-  if (error) { console.error('saveArtisan:', error); showToast('⚠️ Erreur de sauvegarde'); return false; }
-  // Mettre à jour le cache
-  const idx = DB.artisans.findIndex(a=>a.id===artisan.id);
-  if (idx>=0) DB.artisans[idx] = artisan; else DB.artisans.push(artisan);
-  return true;
-}
-
-// Sauvegarder un utilisateur
-async function saveUser(user) {
-  const { error } = await supa.from('users').upsert(user, {onConflict:'id'});
-  if (error) { console.error('saveUser:', error); return false; }
-  return true;
+// Mettre à jour une fiche artisan (seuls le propriétaire et l'admin y sont autorisés)
+async function updateArtisan(id, fields) {
+  const { data, error } = await supa.from('artisans').update(fields).eq('id', id);
+  if (error || !Array.isArray(data) || !data.length) {
+    console.error('updateArtisan:', error || 'aucune ligne modifiée (droits ?)');
+    showToast('⚠️ Erreur de sauvegarde');
+    return null;
+  }
+  const saved = normalizeArtisan(data[0]);
+  const idx = DB.artisans.findIndex(a => a.id === id);
+  if (idx >= 0) DB.artisans[idx] = saved; else DB.artisans.push(saved);
+  return saved;
 }
 
 // Sauvegarder une review
 async function saveReview(review) {
-  const row = {...review, artisan_id: review.artisanId};
+  const row = { ...review, artisan_id: review.artisanId, user_id: auth.uid() };
   delete row.artisanId;
   const { error } = await supa.from('reviews').insert(row);
-  if (error) { console.error('saveReview:', error); return false; }
+  if (error) { console.error('saveReview:', error); showToast('⚠️ Impossible de publier cet avis'); return false; }
   return true;
 }
 
@@ -1929,9 +2005,8 @@ async function deleteArtisan(id) {
 }
 
 // ── Cloudinary Config ───────────────────
+// Upload via un preset NON signé : aucune clé secrète ne doit figurer ici.
 const CLOUDINARY_CLOUD = 'dstdvabi8';
-const CLOUDINARY_KEY   = '217159353678783';
-const CLOUDINARY_SECRET= 'JWQ5NDbSEd2w8sHWVnZ2PqUJ2rU';
 const CLOUDINARY_PRESET= 'm3alam_unsigned'; // upload preset non signé
 
 // Upload vers Cloudinary (unsigned preset)
@@ -1989,12 +2064,12 @@ async function dbSaveAvatar(artisanId, dataUrl) {
     const publicId = `artisan_${artisanId}_avatar`;
     showToast('⏳ Upload avatar...');
     const url = await uploadToCloudinary(dataUrl, publicId);
-    const { error } = await supa.from('artisans').update({avatar_url: url}).eq('id', artisanId);
-    if (!error) {
+    const { data, error } = await supa.from('artisans').update({avatar_url: url}).eq('id', artisanId);
+    if (!error && Array.isArray(data) && data.length) {
       const a = DB.artisans.find(x=>x.id===artisanId);
       if (a) a.avatar_url = url;
     }
-    return !error;
+    return !error && Array.isArray(data) && data.length > 0;
   } catch(e) {
     console.error('Avatar upload error:', e);
     showToast('⚠️ Erreur avatar: ' + e.message);
@@ -2004,9 +2079,9 @@ async function dbSaveAvatar(artisanId, dataUrl) {
 
 async function dbLoadAvatar(artisanId) {
   const a = DB.artisans.find(x=>x.id===artisanId);
-  if (a && a.avatar_url) return a.avatar_url;
+  if (a && a.avatar_url) return safeImg(a.avatar_url) || null;
   const { data } = await supa.from('artisans').select('avatar_url').eq('id', artisanId).single();
-  return data?.avatar_url || null;
+  return safeImg(data?.avatar_url) || null;
 }
 
 // Compatibilité — ancienne fonction save() ne fait plus rien (tout est async)
@@ -2227,7 +2302,8 @@ const PHOTO_GRADIENTS = [
 // ═══════════════════════════════════════
 //  STATE
 // ═══════════════════════════════════════
-let currentUser = JSON.parse(sessionStorage.getItem('m3alam_session') || 'null');
+sessionStorage.removeItem('m3alam_session'); // ancienne session (contenait le mot de passe)
+let currentUser = null;
 let currentRole = 'user';
 let currentFilter = 'all';
 let displayedArtisans = [...DB.artisans];
@@ -2261,37 +2337,93 @@ function selectRole(role) {
 }
 
 async function doLogin() {
-  const email = document.getElementById('login-email').value.trim();
+  const email = document.getElementById('login-email').value.trim().toLowerCase();
   const pwd   = document.getElementById('login-pwd').value;
   if (!email || !pwd) { showToast('⚠️ Remplissez tous les champs'); return; }
 
-  // Compte administrateur
-  if (email === 'admin@m3alam.ma' && pwd === 'M3alamAdmin2024') {
-    currentUser = { role:'admin', name:'Administrateur', email };
-    sessionStorage.setItem('m3alam_session', JSON.stringify(currentUser));
-    closeAuth(); showPage('admin'); initAdminPage(); return;
-  }
-
   showToast('⏳ Connexion...');
-
-  // Chercher artisan dans Supabase
-  const { data: artisans } = await supa.from('artisans').select('*').eq('email', email).eq('password', pwd);
-  if (artisans && artisans.length > 0) {
-    const a = {...artisans[0], skills: Array.isArray(artisans[0].skills) ? artisans[0].skills : JSON.parse(artisans[0].skills||'[]')};
-    loginAsArtisan(a); return;
+  let r = await auth.signIn(email, pwd);
+  if (r.error) {
+    if (isEmailNotConfirmed(r.error)) { showToast('📧 Confirmez d\'abord votre email (lien reçu par email)'); return; }
+    // Ancien compte créé avant la sécurisation : on le transfère vers Supabase Auth
+    const { data: isLegacy } = await supa.rpc('legacy_check', { p_email: email, p_password: pwd });
+    if (isLegacy !== true) { showToast('❌ Email ou mot de passe incorrect'); return; }
+    r = await auth.signUp(email, pwd, {});
+    if (r.error) { console.error('migration compte:', r.error); showToast('⚠️ ' + authErrorMsg(r.error)); return; }
+    if (!auth.session) {
+      showToast('📧 Compte sécurisé ! Confirmez votre email puis reconnectez-vous.');
+      return;
+    }
   }
+  await afterAuth(pwd);
+}
 
-  // Chercher utilisateur dans Supabase
-  const { data: users } = await supa.from('users').select('*').eq('email', email).eq('password', pwd);
-  if (users && users.length > 0) { loginAsUser(users[0]); return; }
+function isEmailNotConfirmed(err) {
+  return err && (err.code === 'email_not_confirmed' || /not confirmed/i.test(err.message || ''));
+}
+function authErrorMsg(err) {
+  const m = (err && err.message) || '';
+  if (err && (err.code === 'user_already_exists' || /already registered|already exists/i.test(m))) return 'Cet email est déjà utilisé';
+  if (err && (err.code === 'weak_password' || /password/i.test(m))) return 'Mot de passe trop faible';
+  if (err && (err.code === 'email_address_invalid' || /invalid.*email|email.*invalid/i.test(m))) return 'Adresse email invalide';
+  if (err && err.status === 429) return 'Trop de tentatives, réessayez plus tard';
+  return m || 'Erreur inconnue';
+}
 
-  showToast('❌ Email ou mot de passe incorrect');
+// Après une connexion réussie : rattacher un ancien compte, puis ouvrir le bon espace
+async function afterAuth(pwd) {
+  if (pwd) await supa.rpc('claim_legacy_account', { p_password: pwd });
+  const ok = await loadSessionProfile();
+  if (!ok) showToast('⚠️ Profil introuvable, contactez le support');
+}
+
+async function loadSessionProfile() {
+  const uid = auth.uid();
+  if (!uid) return false;
+  const email = (auth.session.user && auth.session.user.email) || '';
+
+  const { data: adm } = await supa.from('admins').select('user_id').eq('user_id', uid);
+  if (adm && adm.length) {
+    currentUser = { role:'admin', name:'Administrateur', email, uid };
+    closeAuth(); showPage('admin'); initAdminPage();
+    return true;
+  }
+  const { data: arts } = await supa.from('artisans').select('*').eq('user_id', uid);
+  if (arts && arts.length) { loginAsArtisan(normalizeArtisan(arts[0])); return true; }
+
+  const { data: us } = await supa.from('users').select('*').eq('user_id', uid);
+  if (us && us.length) { loginAsUser(us[0]); return true; }
+
+  // Première connexion après l'inscription : création du profil
+  const meta = (auth.session.user && auth.session.user.user_metadata) || {};
+  if (meta.role === 'artisan' || meta.role === 'user') return createProfile(meta);
+  return false;
+}
+
+async function createProfile(meta) {
+  const uid = auth.uid();
+  const email = (auth.session.user && auth.session.user.email) || '';
+  if (meta.role === 'artisan') {
+    const row = { id:'a'+Date.now(), user_id:uid, name:meta.name||'', email, phone:meta.phone||'', city:meta.city||'',
+      metier:'', exp:'', rate:0, bio:'', skills:'[]', verified:false, available:true, avatar_url:'' };
+    const { data, error } = await supa.from('artisans').insert(row);
+    if (error) { console.error('createProfile:', error); showToast('⚠️ Erreur de création du profil'); return false; }
+    const saved = normalizeArtisan((Array.isArray(data) && data[0]) || row);
+    DB.artisans.unshift(saved);
+    loginAsArtisan(saved);
+  } else {
+    const row = { id:'u'+Date.now(), user_id:uid, name:meta.name||'', email, phone:meta.phone||'', city:meta.city||'' };
+    const { error } = await supa.from('users').insert(row);
+    if (error) { console.error('createProfile:', error); showToast('⚠️ Erreur de création du profil'); return false; }
+    loginAsUser(row);
+  }
+  return true;
 }
 
 async function doRegister() {
   const fname = document.getElementById('reg-fname').value.trim();
   const lname = document.getElementById('reg-lname').value.trim();
-  const email = document.getElementById('reg-email').value.trim();
+  const email = document.getElementById('reg-email').value.trim().toLowerCase();
   const phone = document.getElementById('reg-phone').value.trim();
   const city  = acVal('reg-city');
   const pwd   = document.getElementById('reg-pwd').value;
@@ -2300,38 +2432,60 @@ async function doRegister() {
   if (pwd.length < 8) { showToast('⚠️ Mot de passe trop court (8 min)'); return; }
 
   showToast('⏳ Inscription en cours...');
+  const meta = { role: currentRole === 'artisan' ? 'artisan' : 'user', name: `${fname} ${lname}`, phone, city };
+  const r = await auth.signUp(email, pwd, meta);
+  if (r.error) { showToast('⚠️ ' + authErrorMsg(r.error)); return; }
 
-  if (currentRole === 'artisan') {
-    const artisan = { id:'a'+Date.now(), name:`${fname} ${lname}`, email, phone, city, password:pwd,
-      metier:'', exp:'', rate:0, bio:'', skills:[], verified:false, available:true, avatar_url:'' };
-    const ok = await saveArtisan(artisan);
-    if (!ok) return;
-    await loadArtisans();
-    loginAsArtisan(artisan);
-  } else {
-    const user = { id:'u'+Date.now(), name:`${fname} ${lname}`, email, phone, city, password:pwd };
-    const ok = await saveUser(user);
-    if (!ok) return;
-    loginAsUser(user);
+  if (auth.session) { await afterAuth(); return; }
+
+  // Confirmation par email activée dans Supabase
+  switchAuthTab('login', document.querySelectorAll('.auth-tab')[0]);
+  document.getElementById('login-email').value = email;
+  showToast('📧 Inscription réussie ! Cliquez sur le lien reçu par email puis connectez-vous.');
+}
+
+async function doForgotPassword() {
+  const email = document.getElementById('login-email').value.trim().toLowerCase();
+  if (!email) { showToast('⚠️ Entrez d\'abord votre adresse email'); return; }
+  const r = await auth.recover(email);
+  if (r.error) { showToast('⚠️ ' + authErrorMsg(r.error)); return; }
+  showToast('📧 Si un compte existe, un lien de réinitialisation a été envoyé.');
+}
+
+// Retour depuis un lien reçu par email (confirmation ou mot de passe oublié)
+async function consumeAuthRedirect() {
+  if (!location.hash || location.hash.indexOf('access_token=') < 0) return;
+  const h = new URLSearchParams(location.hash.slice(1));
+  history.replaceState(null, '', location.pathname + location.search);
+  const access_token = h.get('access_token');
+  const user = await auth.fetchUser(access_token);
+  if (!user) return;
+  auth._store({ access_token, refresh_token: h.get('refresh_token'), expires_in: h.get('expires_in'), user });
+  if (h.get('type') === 'recovery') {
+    const pwd = prompt('Choisissez un nouveau mot de passe (8 caractères minimum) :');
+    if (pwd && pwd.length >= 8) {
+      const r = await auth.updatePassword(pwd);
+      showToast(r.error ? '⚠️ ' + authErrorMsg(r.error) : '✅ Mot de passe modifié');
+    } else if (pwd) {
+      showToast('⚠️ Mot de passe trop court, utilisez « Mot de passe oublié » à nouveau');
+    }
   }
 }
 
 function loginAsArtisan(artisan) {
   currentUser = { ...artisan, role:'artisan' };
-  sessionStorage.setItem('m3alam_session', JSON.stringify(currentUser));
   closeAuth();
   showPage('artisan');
   initArtisanDashboard();
 }
 function loginAsUser(user) {
   currentUser = { ...user, role:'user' };
-  sessionStorage.setItem('m3alam_session', JSON.stringify(currentUser));
   closeAuth();
   showPage('user');
   initUserPage();
 }
-function logout() {
-  sessionStorage.removeItem('m3alam_session');
+async function logout() {
+  await auth.signOut();
   currentUser = null;
   showPage('landing');
 }
@@ -2411,7 +2565,7 @@ function showArtisanSection(name, el) {
 function renderSkills(metier, selected) {
   const c = document.getElementById('skills-container');
   const skills = SKILLS_MAP[metier]||[];
-  c.innerHTML = skills.map(s=>`<div class="skill-tag ${selected.includes(s)?'selected':''}" onclick="toggleSkill(this,'${s}')">${s}</div>`).join('');
+  c.innerHTML = skills.map(s=>`<div class="skill-tag ${selected.includes(s)?'selected':''}" onclick="toggleSkill(this)">${esc(s)}</div>`).join('');
 }
 function toggleSkill(el,s){el.classList.toggle('selected');}
 function getSelectedSkills(){return[...document.querySelectorAll('.skill-tag.selected')].map(e=>e.textContent);}
@@ -2420,7 +2574,6 @@ async function saveProfile() {
   const fname  = document.getElementById('pf-fname').value.trim();
   const lname  = document.getElementById('pf-lname').value.trim();
   const phone  = document.getElementById('pf-phone').value.trim();
-  const email  = document.getElementById('pf-email').value.trim();
   const metier = acVal('pf-metier');
   const exp    = document.getElementById('pf-exp').value;
   const city   = acVal('pf-city');
@@ -2435,13 +2588,12 @@ async function saveProfile() {
   if(!fname||!lname||!metier||!city){ showToast('⚠️ Remplissez les champs obligatoires'); return; }
 
   showToast('⏳ Sauvegarde...');
-  const idx = DB.artisans.findIndex(a=>a.id===currentUser.id);
-  const updated = { ...(DB.artisans[idx]||currentUser), name:`${fname} ${lname}`, phone, email, metier, exp, city, rate:+rate, bio, skills, instagram, tiktok, whatsapp, facebook };
-  const ok = await saveArtisan(updated);
-  if (!ok) return;
+  const fields = { name:`${fname} ${lname}`, phone, metier, exp, city, rate:+rate||0, bio,
+    skills: JSON.stringify(skills), instagram, tiktok, whatsapp, facebook };
+  const updated = await updateArtisan(currentUser.id, fields);
+  if (!updated) return;
 
-  currentUser = {...currentUser, ...updated};
-  sessionStorage.setItem('m3alam_session', JSON.stringify(currentUser));
+  currentUser = {...currentUser, ...updated, role:'artisan'};
 
   document.getElementById('profile-display-name').textContent   = updated.name;
   document.getElementById('profile-display-metier').textContent = metier;
@@ -2498,7 +2650,7 @@ function initPhotosGrid() {
     const slot=document.createElement('div');
     slot.className='photo-slot'; slot.dataset.index=i;
     if(artisanPhotos[i]){
-      slot.innerHTML=`<img src="${artisanPhotos[i]}"><button class="photo-delete" onclick="deletePhoto(${i})">✕</button>`;
+      slot.innerHTML=`<img src="${esc(safeImg(artisanPhotos[i]))}"><button class="photo-delete" onclick="deletePhoto(${i})">✕</button>`;
     } else {
       slot.innerHTML=`<div class="ps-icon">📷</div><div class="ps-text">Ajouter une photo</div>`;
       slot.onclick=()=>{ document.getElementById('photo-upload').click(); document.getElementById('photo-upload').dataset.slot=i; };
@@ -2560,11 +2712,11 @@ function renderArtisanReviews(revs) {
   if(!revs.length){ c.innerHTML='<div class="empty-state"><div class="es-icon">⭐</div><div class="es-title">Aucun avis pour l\'instant</div><div class="es-sub">Vos premiers clients laisseront leurs avis ici</div></div>'; return; }
   c.innerHTML = revs.map(r=>`
     <div class="review-card">
-      <div class="rc-avatar">${r.author[0]}</div>
+      <div class="rc-avatar">${esc((r.author||'?')[0])}</div>
       <div class="rc-content">
-        <div class="rc-header"><div class="rc-name">${r.author}</div><div class="rc-date">${r.date}</div></div>
-        <div class="rc-stars">${'★'.repeat(r.rating)}${'☆'.repeat(5-r.rating)}</div>
-        <div class="rc-text">${r.text}</div>
+        <div class="rc-header"><div class="rc-name">${esc(r.author)}</div><div class="rc-date">${esc(r.date)}</div></div>
+        <div class="rc-stars">${getStars(r.rating)}</div>
+        <div class="rc-text">${esc(r.text)}</div>
       </div>
     </div>`).join('');
 }
@@ -2575,7 +2727,7 @@ function renderArtisanReviews(revs) {
 async function initUserPage() {
   document.getElementById('user-greeting').textContent = `Bonjour, ${(currentUser.name||'').split(' ')[0]} !`;
   showToast('⏳ Chargement des artisans...');
-  await loadArtisans();
+  await Promise.all([loadArtisans(), loadAllReviews()]);
   displayedArtisans = [...DB.artisans];
   sortAndRender();
 }
@@ -2594,8 +2746,8 @@ function searchArtisans() {
   const metier = acVal('search-metier');
   const city   = acVal('search-city');
   displayedArtisans = DB.artisans.filter(a =>
-    (!metier || a.metier.toLowerCase().includes(metier.toLowerCase())) &&
-    (!city   || a.city.toLowerCase().includes(city.toLowerCase()))
+    (!metier || (a.metier||'').toLowerCase().includes(metier.toLowerCase())) &&
+    (!city   || (a.city||'').toLowerCase().includes(city.toLowerCase()))
   );
   currentFilter='all';
   document.querySelectorAll('.filter-chip').forEach((c,i)=>c.classList.toggle('active',i===0));
@@ -2613,8 +2765,8 @@ function applyFilter(){
   let base=[...DB.artisans];
   const metier = acVal('search-metier');
   const city   = acVal('search-city');
-  if(metier) base=base.filter(a=>a.metier.toLowerCase().includes(metier.toLowerCase()));
-  if(city)   base=base.filter(a=>a.city.toLowerCase().includes(city.toLowerCase()));
+  if(metier) base=base.filter(a=>(a.metier||'').toLowerCase().includes(metier.toLowerCase()));
+  if(city)   base=base.filter(a=>(a.city||'').toLowerCase().includes(city.toLowerCase()));
   switch(currentFilter){
     case 'top':       base=base.filter(a=>getAvgRating(a.id)>=4); break;
     case 'available': base=base.filter(a=>a.available); break;
@@ -2630,7 +2782,7 @@ function getAvgRating(id){
   const r=DB.reviews.filter(x=>x.artisanId===id);
   return r.length?(r.reduce((s,x)=>s+x.rating,0)/r.length):0;
 }
-function getStars(rating){ const r=Math.round(rating); return '★'.repeat(r)+'☆'.repeat(5-r); }
+function getStars(rating){ const r=Math.max(0,Math.min(5,Math.round(+rating||0))); return '★'.repeat(r)+'☆'.repeat(5-r); }
 
 function sortAndRender(){
   const sort=document.getElementById('sort-select')?.value||'rating';
@@ -2658,7 +2810,7 @@ function renderArtisanGrid(artisans){
     const skills=(a.skills||[]).slice(0,3);
     const photos=[0,1,2].map(i=>`background:${PHOTO_GRADIENTS[(a.id.charCodeAt(1)+i)%PHOTO_GRADIENTS.length]}`);
     return `
-    <div class="artisan-card" onclick="openDetail('${a.id}')">
+    <div class="artisan-card" onclick="openDetail(${jsArg(a.id)})">
       <div class="card-photos">
         <div class="card-photos-grid">
           <div class="card-photo card-photo-main" style="${photos[0]}"></div>
@@ -2671,11 +2823,11 @@ function renderArtisanGrid(artisans){
       </div>
       <div class="card-body">
         <div class="card-header">
-          <div class="card-avatar">${a.name[0]}</div>
+          <div class="card-avatar">${esc((a.name||'?')[0])}</div>
           <div>
-            <div class="card-name">${a.name}</div>
-            <div class="card-metier">${a.metier||'Métier non défini'}</div>
-            <div class="card-loc">📍 ${a.city||'—'}</div>
+            <div class="card-name">${esc(a.name)}</div>
+            <div class="card-metier">${esc(a.metier||'Métier non défini')}</div>
+            <div class="card-loc">📍 ${esc(a.city||'—')}</div>
           </div>
         </div>
         <div class="card-rating">
@@ -2684,10 +2836,10 @@ function renderArtisanGrid(artisans){
           <span class="rating-count">(${revs.length} avis)</span>
           ${a.available?'<span style="margin-left:auto;font-size:0.75rem;color:var(--teal);font-weight:600">✅ Disponible</span>':'<span style="margin-left:auto;font-size:0.75rem;color:#ccc">⛔ Occupé</span>'}
         </div>
-        <div class="card-tags">${skills.map(s=>`<span class="ctag">${s}</span>`).join('')}</div>
+        <div class="card-tags">${skills.map(s=>`<span class="ctag">${esc(s)}</span>`).join('')}</div>
         <div class="card-footer">
-          <div class="card-price">${a.rate?a.rate+' DH':'Sur devis'} <span>/heure</span></div>
-          <button class="btn-contact" onclick="event.stopPropagation();openDetail('${a.id}')">Contacter</button>
+          <div class="card-price">${a.rate?esc(a.rate)+' DH':'Sur devis'} <span>/heure</span></div>
+          <button class="btn-contact" onclick="event.stopPropagation();openDetail(${jsArg(a.id)})">Contacter</button>
         </div>
       </div>
     </div>`;
@@ -2706,7 +2858,7 @@ function openDetail(id){
   document.getElementById('detail-name').textContent=a.name;
   document.getElementById('detail-meta').textContent=`${a.metier||''} · ${a.city||''} · ★ ${avg} (${revs.length} avis)`;
   document.getElementById('detail-bio').textContent=a.bio||'Aucune description renseignée.';
-  document.getElementById('detail-tags').innerHTML=(a.skills||[]).map(s=>`<span class="ctag">${s}</span>`).join('');
+  document.getElementById('detail-tags').innerHTML=(a.skills||[]).map(s=>`<span class="ctag">${esc(s)}</span>`).join('');
 
   document.getElementById('detail-info-list').innerHTML=[
     ['📍','Ville',a.city||'—'],
@@ -2716,14 +2868,14 @@ function openDetail(id){
     ['📞','Téléphone',a.phone||'+212 6XX XXX XXX'],
     ['✅','Statut',a.available?'Disponible':'Actuellement occupé'],
     ['🏅','Vérification',a.verified?'Artisan vérifié':'En attente'],
-  ].map(([ic,lb,v])=>`<div class="dil-item"><span class="dil-icon">${ic}</span><div><div class="dil-val">${v}</div><div class="dil-lbl">${lb}</div></div></div>`).join('');
+  ].map(([ic,lb,v])=>`<div class="dil-item"><span class="dil-icon">${ic}</span><div><div class="dil-val">${esc(v)}</div><div class="dil-lbl">${lb}</div></div></div>`).join('');
 
   // Réseaux sociaux
   const socials = [
-    a.whatsapp ? `<a href="https://wa.me/${a.whatsapp.replace(/[^0-9]/g,'')}" target="_blank" class="social-btn whatsapp">💬 WhatsApp</a>` : '',
-    a.instagram ? `<a href="https://instagram.com/${a.instagram.replace('@','')}" target="_blank" class="social-btn instagram">📸 Instagram</a>` : '',
-    a.tiktok ? `<a href="https://tiktok.com/@${a.tiktok.replace('@','')}" target="_blank" class="social-btn tiktok">🎵 TikTok</a>` : '',
-    a.facebook ? `<a href="https://${a.facebook.startsWith('http')?'':'/'}${a.facebook}" target="_blank" class="social-btn facebook">📘 Facebook</a>` : '',
+    a.whatsapp ? `<a href="https://wa.me/${a.whatsapp.replace(/[^0-9]/g,'')}" target="_blank" rel="noopener" class="social-btn whatsapp">💬 WhatsApp</a>` : '',
+    a.instagram ? `<a href="https://instagram.com/${encodeURIComponent(a.instagram.trim().replace(/^@/,''))}" target="_blank" rel="noopener" class="social-btn instagram">📸 Instagram</a>` : '',
+    a.tiktok ? `<a href="https://tiktok.com/@${encodeURIComponent(a.tiktok.trim().replace(/^@/,''))}" target="_blank" rel="noopener" class="social-btn tiktok">🎵 TikTok</a>` : '',
+    a.facebook ? `<a href="${esc(fbUrl(a.facebook))}" target="_blank" rel="noopener" class="social-btn facebook">📘 Facebook</a>` : '',
   ].filter(Boolean).join('');
   const socialWrap = document.getElementById('detail-socials');
   if (socialWrap) socialWrap.innerHTML = socials;
@@ -2732,10 +2884,10 @@ function openDetail(id){
   const detailAvatar = document.getElementById('detail-avatar');
   detailAvatar.style.backgroundImage='';
   detailAvatar.style.backgroundSize='';
-  detailAvatar.textContent=a.name[0];
+  detailAvatar.textContent=(a.name||'?')[0];
 
   dbLoadPhotos(id).then(photos => {
-    const real = photos.filter(p=>p);
+    const real = photos.map(safeImg).filter(p=>p);
     // Hero background — 2 premières vraies photos
     const bg=document.getElementById('detail-photos-bg');
     bg.innerHTML=[0,1].map(i=>{
@@ -2775,11 +2927,11 @@ function renderDetailReviews(revs){
   c.innerHTML=revs.map(r=>`
     <div style="padding:14px 0;border-bottom:1px solid #f5f0ea">
       <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:4px">
-        <div style="font-weight:600;font-size:0.88rem">${r.author}</div>
-        <div style="font-size:0.75rem;color:#bbb">${r.date}</div>
+        <div style="font-weight:600;font-size:0.88rem">${esc(r.author)}</div>
+        <div style="font-size:0.75rem;color:#bbb">${esc(r.date)}</div>
       </div>
-      <div style="color:var(--gold);font-size:0.85rem;margin-bottom:4px">${'★'.repeat(r.rating)}${'☆'.repeat(5-r.rating)}</div>
-      <div style="font-size:0.85rem;color:#666;line-height:1.5">${r.text}</div>
+      <div style="color:var(--gold);font-size:0.85rem;margin-bottom:4px">${getStars(r.rating)}</div>
+      <div style="font-size:0.85rem;color:#666;line-height:1.5">${esc(r.text)}</div>
     </div>`).join('');
 }
 
@@ -3081,7 +3233,8 @@ async function renderAdmStats() {
   await loadArtisans();
   await loadAllReviews();
   const artisans = DB.artisans;
-  const users    = JSON.parse(localStorage.getItem('m3alam_users') || '[]');
+  const { data: usersRows } = await supa.from('users').select('id');
+  const users    = usersRows || [];
   const reviews  = DB.reviews || [];
   const totalVisits = parseInt(localStorage.getItem('m3alam_total_visits') || '0');
   const visits    = JSON.parse(localStorage.getItem('m3alam_visits') || '{}');
@@ -3357,10 +3510,10 @@ function renderAdmArtisans() {
   if(!DB.artisans.length){tbody.innerHTML='<tr><td colspan="6" style="text-align:center;color:#bbb;padding:24px">Aucun artisan inscrit</td></tr>';return;}
   tbody.innerHTML=DB.artisans.map((a,i)=>`
     <tr>
-      <td><strong>${a.name}</strong></td>
-      <td>${a.metier||'—'}</td>
-      <td>${a.city||'—'}</td>
-      <td style="font-size:0.8rem;color:#999">${a.email||'—'}</td>
+      <td><strong>${esc(a.name)}</strong></td>
+      <td>${esc(a.metier||'—')}</td>
+      <td>${esc(a.city||'—')}</td>
+      <td style="font-size:0.8rem;color:#999">${esc(a.email||'—')}</td>
       <td><span class="adm-badge ${a.verified?'ok':'pending'}">${a.verified?'✅ Vérifié':'⏳ En attente'}</span></td>
       <td style="display:flex;gap:6px;flex-wrap:wrap">
         <button class="adm-btn-sm verify" onclick="admToggleVerify(${i})">${a.verified?'Retirer':'Vérifier'}</button>
@@ -3369,14 +3522,15 @@ function renderAdmArtisans() {
     </tr>`).join('');
 }
 async function admToggleVerify(i) {
-  DB.artisans[i].verified=!DB.artisans[i].verified;
-  await saveArtisan(DB.artisans[i]);
+  const saved = await updateArtisan(DB.artisans[i].id, { verified: !DB.artisans[i].verified });
+  if (!saved) return;
   renderAdmArtisans();
-  showToast(DB.artisans[i].verified?'✅ Artisan vérifié':'Vérification retirée');
+  showToast(saved.verified?'✅ Artisan vérifié':'Vérification retirée');
 }
 async function admDelArtisan(i) {
   if(!confirm('Supprimer '+DB.artisans[i].name+' ?')) return;
-  await deleteArtisan(DB.artisans[i].id);
+  const ok = await deleteArtisan(DB.artisans[i].id);
+  if (!ok) { showToast('⚠️ Suppression refusée'); return; }
   DB.artisans.splice(i,1); renderAdmArtisans();
   showToast('🗑️ Artisan supprimé');
 }
@@ -3567,11 +3721,11 @@ trackVisit();
     showToast('⚠️ Impossible de contacter la base de données');
   }
 })();
-if(currentUser){
-  if(currentUser.role==='admin')  { showPage('admin');   initAdminPage(); }
-  else if(currentUser.role==='artisan'){ showPage('artisan'); initArtisanDashboard(); }
-  else { showPage('user'); initUserPage(); }
-}
+// Restaurer la session (ou finir une confirmation d'email)
+(async () => {
+  await consumeAuthRedirect();
+  if (auth.session && await auth.ensureFresh()) await loadSessionProfile();
+})();
 
 </script>
 <!-- LIGHTBOX -->
