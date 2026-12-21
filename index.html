@@ -2405,7 +2405,7 @@ async function createProfile(meta) {
   const email = (auth.session.user && auth.session.user.email) || '';
   if (meta.role === 'artisan') {
     const row = { id:'a'+Date.now(), user_id:uid, name:meta.name||'', email, phone:meta.phone||'', city:meta.city||'',
-      metier:'', exp:'', rate:0, bio:'', skills:'[]', verified:false, available:true, avatar_url:'' };
+      metier:'', exp:'', rate:0, bio:'', skills:[], verified:false, available:true, avatar_url:'' };
     const { data, error } = await supa.from('artisans').insert(row);
     if (error) { console.error('createProfile:', error); showToast('⚠️ Erreur de création du profil'); return false; }
     const saved = normalizeArtisan((Array.isArray(data) && data[0]) || row);
@@ -2528,6 +2528,7 @@ async function initArtisanDashboard() {
 
   // Reviews
   const revRaw = await loadReviews(a.id);
+  if (!currentUser || currentUser.role !== 'artisan') return; // déconnecté entre-temps
   const revs = revRaw.map(r=>({...r, artisanId:r.artisan_id||r.artisanId}));
   const avg  = revs.length ? (revs.reduce((s,r)=>s+r.rating,0)/revs.length).toFixed(1) : '—';
   document.getElementById('artisan-rating-stat').textContent  = avg;
@@ -2589,7 +2590,7 @@ async function saveProfile() {
 
   showToast('⏳ Sauvegarde...');
   const fields = { name:`${fname} ${lname}`, phone, metier, exp, city, rate:+rate||0, bio,
-    skills: JSON.stringify(skills), instagram, tiktok, whatsapp, facebook };
+    skills, instagram, tiktok, whatsapp, facebook };
   const updated = await updateArtisan(currentUser.id, fields);
   if (!updated) return;
 
@@ -2606,6 +2607,7 @@ async function saveProfile() {
 
 // Met à jour dynamiquement la checklist du tableau de bord
 function updateChecklist() {
+  if (!currentUser) return;
   const a = DB.artisans.find(x=>x.id===currentUser.id) || currentUser;
 
   function setCheck(id, done, label) {
@@ -2625,8 +2627,9 @@ function updateChecklist() {
     }
   }
 
+  const uid = currentUser.id;
   // Avatar
-  dbLoadAvatar(currentUser.id).then(av => {
+  dbLoadAvatar(uid).then(av => {
     setCheck('check-avatar', !!av, 'Photo de profil');
   });
 
@@ -2637,7 +2640,7 @@ function updateChecklist() {
   setCheck('check-bio', !!(a.bio && a.bio.length > 20), 'Description détaillée');
 
   // Photos
-  dbLoadPhotos(currentUser.id).then(photos => {
+  dbLoadPhotos(uid).then(photos => {
     const count = photos.filter(p=>p).length;
     setCheck('check-photos', count > 0, `Photos de réalisations (${count}/8)`);
   });

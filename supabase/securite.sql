@@ -43,6 +43,9 @@ $$;
 -- ─────────────────────────────────────────────
 -- 2. LIEN AVEC SUPABASE AUTH
 -- ─────────────────────────────────────────────
+-- Colonnes utilisées par le site mais absentes de certaines bases
+alter table public.artisans add column if not exists avatar_url text default '';
+alter table public.artisans add column if not exists created_at timestamptz not null default now();
 alter table public.artisans add column if not exists user_id uuid unique references auth.users(id) on delete set null;
 alter table public.users    add column if not exists user_id uuid unique references auth.users(id) on delete set null;
 alter table public.reviews  add column if not exists user_id uuid references auth.users(id) on delete set null;
