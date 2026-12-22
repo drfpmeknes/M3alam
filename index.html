@@ -2712,7 +2712,12 @@ const PHOTO_GRADIENTS = [
   'linear-gradient(135deg,#D4A853,#F0C878)',
   'linear-gradient(135deg,#3D2B1F,#6B4C3B)',
   'linear-gradient(135deg,#3DAD9C,#2A7B6F)',
+  'linear-gradient(135deg,#8B4513,#D4A853)',
+  'linear-gradient(135deg,#1F4E5F,#3DAD9C)',
 ];
+// Couleur stable propre à chaque artisan (calculée sur tout l'identifiant)
+function idHash(id) { let h = 0; for (const c of String(id || 'x')) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h; }
+function artisanGradient(id, i) { return PHOTO_GRADIENTS[(idHash(id) + (i || 0)) % PHOTO_GRADIENTS.length]; }
 
 // ═══════════════════════════════════════
 //  STATE
@@ -3341,7 +3346,7 @@ function openDetail(id, keepState){
       hero.insertAdjacentHTML('beforeend', `<button class="detail-all-photos" onclick="openLightbox(window._lbCurrentPhotos,0)">📷 ${tr('Voir les photos')} (${real.length})</button>`);
     } else {
       bg.className='detail-photos-bg';
-      bg.innerHTML=[0,1].map(i=>`<div class="dph" style="background:${PHOTO_GRADIENTS[(id.charCodeAt(1)+i)%PHOTO_GRADIENTS.length]}"></div>`).join('');
+      bg.innerHTML=[0,1].map(i=>`<div class="dph" style="background:${artisanGradient(id,i)}"></div>`).join('');
     }
     // Thumbnails — toutes les photos (jusqu'à 8)
     window._lbCurrentPhotos = real;
@@ -4652,7 +4657,7 @@ function cardHTML(a) {
   const avg = st.count ? st.avg.toFixed(1) : tr('Nouveau');
   const stars = st.count ? getStars(st.avg) : '☆☆☆☆☆';
   const photos = DB.photos[a.id] || [];
-  const grad = PHOTO_GRADIENTS[((a.id || 'x').charCodeAt(1)) % PHOTO_GRADIENTS.length];
+  const grad = artisanGradient(a.id);
   const cover = photos[0]
     ? `<div class="card-cover" style="background-image:url('${esc(photos[0])}')"></div>`
     : `<div class="card-cover" style="background:${grad}"><span class="cc-emoji">${metierEmoji(a.metier)}</span></div>`;
