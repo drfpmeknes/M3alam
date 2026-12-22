@@ -102,3 +102,34 @@ diffère chez vous, le script s'arrêtera sans rien modifier.
   aussi, c'est voulu pour le contact). On pourra la masquer dans une prochaine étape.
 - Le preset Cloudinary non signé permet à n'importe qui d'envoyer des images sur
   votre compte : à limiter (étape 0), ou à remplacer plus tard par Supabase Storage.
+
+---
+
+# Étape 2 : devis, statistiques, accueil, arabe
+
+## Ordre de mise en ligne
+
+1. **D'abord** : Supabase → *SQL Editor* → coller tout `supabase/fonctionnalites.sql` → *Run*.
+   Résultat attendu : « Success. No rows returned ». Le script est dans une seule
+   transaction : en cas d'erreur, rien n'est modifié.
+2. **Ensuite** : fusionner la pull request (le site est republié par GitHub Pages).
+
+Si le site est publié avant le script, il fonctionne quand même : les chiffres de
+l'accueil sont calculés depuis les fiches, mais les devis et les visites ne sont
+pas enregistrés tant que le script n'a pas été exécuté.
+
+## Ce que crée le script
+
+| Élément | Rôle | Qui peut lire / écrire |
+|---|---|---|
+| table `quotes` | demandes de devis | le client et l'artisan concernés, l'admin |
+| table `artisan_views` | nombre de vues de chaque fiche | lecture publique, écriture par la fonction uniquement |
+| table `site_visits` | visites par jour | admin uniquement |
+| fonction `public_stats()` | chiffres de l'accueil | tout le monde |
+| fonction `track_profile_view()` | compte une vue (pas celles de l'artisan lui-même) | tout le monde |
+| fonction `track_visit()` | compte une visite | tout le monde |
+
+Protections des devis : le client ne peut que créer ou annuler sa demande ;
+l'artisan ne peut changer que le statut et sa réponse (pas la description) ;
+un artisan ne peut pas se demander un devis à lui-même ; 10 demandes par heure
+maximum par client.
