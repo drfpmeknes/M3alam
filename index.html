@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>M3alam — Trouvez l'Artisan Parfait</title>
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:wght@300;400;500;600;700&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
 :root {
   --clay:    #C8845A;
@@ -1145,6 +1145,210 @@ body {
   font-family:'DM Sans',sans-serif; font-size:0.95rem; color:var(--earth);
   padding:18px 0 8px; cursor:text;
 }
+/* ══════════════════════════════════════
+   NOUVELLE PAGE D'ACCUEIL
+══════════════════════════════════════ */
+#page-landing { background:var(--cream); overflow:visible; }
+#page-landing::before, #page-landing::after { display:none; }
+.lp-nav {
+  position:fixed; top:0; left:0; right:0; z-index:500;
+  display:flex; align-items:center; justify-content:space-between;
+  padding:20px 60px; transition:all .3s;
+}
+.lp-nav.scrolled { background:rgba(61,43,31,.92); backdrop-filter:blur(14px); padding:12px 60px; box-shadow:0 6px 30px rgba(0,0,0,.25); }
+.lang-btn {
+  background:rgba(255,255,255,.1); border:1.5px solid rgba(255,255,255,.25); color:white;
+  padding:9px 16px; border-radius:50px; cursor:pointer; font-size:.9rem; font-weight:600;
+  font-family:'Tajawal','DM Sans',sans-serif; transition:all .2s;
+}
+.lang-btn:hover { background:rgba(255,255,255,.2); }
+.lang-btn.dark { background:#f5ede0; border-color:#ead8c4; color:var(--earth); }
+.lp-hero {
+  position:relative; overflow:hidden; background:var(--earth);
+  padding:150px 60px 60px; min-height:92vh;
+  display:flex; flex-direction:column; justify-content:center;
+}
+.lp-hero::after {
+  content:''; position:absolute; inset:0; pointer-events:none;
+  background-image:
+    radial-gradient(circle at 1px 1px, rgba(240,200,120,.10) 1px, transparent 0),
+    repeating-linear-gradient(45deg, rgba(200,132,90,.05) 0, rgba(200,132,90,.05) 1px, transparent 0, transparent 50%);
+  background-size:28px 28px, 34px 34px;
+}
+.lp-orb { position:absolute; border-radius:50%; filter:blur(70px); opacity:.55; animation:lpOrb 14s ease-in-out infinite; pointer-events:none; }
+.lp-orb1 { width:480px; height:480px; background:#C8845A; top:-120px; left:-120px; }
+.lp-orb2 { width:380px; height:380px; background:#D4A853; bottom:-80px; right:-60px; animation-delay:-5s; }
+.lp-orb3 { width:300px; height:300px; background:#2A7B6F; top:35%; right:25%; opacity:.35; animation-delay:-9s; }
+@keyframes lpOrb { 0%,100%{transform:translate(0,0) scale(1)} 33%{transform:translate(40px,-30px) scale(1.08)} 66%{transform:translate(-30px,30px) scale(.95)} }
+.lp-hero-inner { position:relative; z-index:2; max-width:960px; margin:0 auto; text-align:center; }
+.lp-title {
+  font-family:'Playfair Display',serif; font-weight:900; color:white;
+  font-size:clamp(2.4rem, 5.2vw, 4.6rem); line-height:1.1; margin:6px 0 22px;
+}
+.lp-rotator {
+  display:inline-block; min-width:3ch;
+  background:linear-gradient(135deg,var(--clay2),var(--gold2));
+  -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text;
+  transition:opacity .35s, transform .35s;
+}
+.lp-rotator.out { opacity:0; transform:translateY(-14px); }
+.lp-sub { color:rgba(255,255,255,.7); font-size:1.12rem; line-height:1.7; max-width:640px; margin:0 auto 36px; }
+.lp-search { max-width:880px; text-align:start; }
+.card-rating { flex-wrap:wrap; row-gap:4px; }
+.card-rating .rating-count, .card-rating > span:last-child { white-space:nowrap; }
+.search-field { padding-top:12px; padding-bottom:8px; }
+.sf-label + .sf-ac-input { padding:4px 0 2px; }
+html[dir=rtl] .sf-label { font-size:.8rem; }
+.lp-search .btn-search { border-radius:0 16px 16px 0; }
+.lp-popular { display:flex; flex-wrap:wrap; gap:10px; justify-content:center; align-items:center; margin-top:24px; }
+.lp-popular-lbl { color:rgba(255,255,255,.5); font-size:.85rem; }
+.lp-chip {
+  background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.18); color:white;
+  padding:8px 16px; border-radius:50px; cursor:pointer; font-size:.86rem; font-family:inherit;
+  transition:all .2s; backdrop-filter:blur(6px);
+}
+.lp-chip:hover { background:var(--clay); border-color:var(--clay); transform:translateY(-2px); }
+.lp-hint { color:rgba(255,255,255,.45); font-size:.82rem; margin-top:18px; }
+.lp-fade { opacity:0; transform:translateY(18px); animation:lpIn .8s cubic-bezier(.2,.8,.2,1) forwards; animation-delay:var(--d,0s); }
+@keyframes lpIn { to { opacity:1; transform:none; } }
+.lp-stats {
+  position:relative; z-index:2; display:grid; grid-template-columns:repeat(4,1fr); gap:18px;
+  max-width:960px; margin:56px auto 0; width:100%;
+}
+.lp-stat {
+  background:rgba(255,255,255,.07); border:1px solid rgba(255,255,255,.12); backdrop-filter:blur(14px);
+  border-radius:18px; padding:22px 16px; text-align:center;
+}
+.lp-stat-num { font-family:'Playfair Display',serif; font-size:2.4rem; font-weight:900; color:white; }
+.lp-stat-lbl { color:rgba(255,255,255,.55); font-size:.78rem; letter-spacing:.08em; text-transform:uppercase; margin-top:4px; }
+.lp-section { padding:90px 60px; max-width:1240px; margin:0 auto; }
+.lp-kicker { text-align:center; color:var(--clay); font-weight:700; font-size:.8rem; letter-spacing:.14em; text-transform:uppercase; margin-bottom:10px; }
+.lp-h2 { font-family:'Playfair Display',serif; font-size:clamp(1.8rem,3.4vw,2.7rem); font-weight:900; color:var(--earth); text-align:center; margin-bottom:44px; line-height:1.2; }
+.lp-cats { display:grid; grid-template-columns:repeat(auto-fill,minmax(210px,1fr)); gap:16px; }
+.lp-cat {
+  background:white; border-radius:20px; padding:24px 20px; cursor:pointer; text-align:start;
+  border:1.5px solid transparent; box-shadow:0 4px 24px var(--shadow);
+  transition:all .25s; display:flex; flex-direction:column; gap:8px; font-family:inherit;
+}
+.lp-cat:hover { transform:translateY(-5px); border-color:var(--clay2); box-shadow:0 14px 40px rgba(200,132,90,.25); }
+.lp-cat-ic { font-size:2rem; width:56px; height:56px; border-radius:16px; display:flex; align-items:center; justify-content:center; background:linear-gradient(135deg,#fbefe3,#f5e2cc); }
+.lp-cat-t { font-weight:700; color:var(--earth); font-size:1rem; }
+.lp-cat-n { color:#aaa; font-size:.8rem; }
+.lp-steps-wrap { max-width:none; background:linear-gradient(180deg,var(--sand),var(--cream)); }
+.lp-steps { display:grid; grid-template-columns:repeat(3,1fr); gap:24px; max-width:1100px; margin:0 auto; }
+.lp-step { background:white; border-radius:24px; padding:34px 28px; position:relative; box-shadow:0 4px 24px var(--shadow); text-align:center; }
+.lp-step-num {
+  position:absolute; top:-16px; left:50%; transform:translateX(-50%);
+  width:34px; height:34px; border-radius:50%; background:linear-gradient(135deg,var(--clay),var(--clay2));
+  color:white; font-weight:800; display:flex; align-items:center; justify-content:center; box-shadow:0 6px 16px rgba(200,132,90,.45);
+}
+.lp-step-ic { font-size:2.4rem; margin:8px 0 12px; }
+.lp-step-t { font-weight:800; font-size:1.15rem; color:var(--earth); margin-bottom:8px; }
+.lp-step-d { color:#888; font-size:.92rem; line-height:1.6; }
+.lp-cta {
+  margin:20px 60px 70px; border-radius:30px; padding:60px; position:relative; overflow:hidden;
+  background:linear-gradient(135deg,var(--earth),var(--earth2)); display:flex; gap:40px; align-items:center;
+}
+.lp-cta::before { content:''; position:absolute; width:420px; height:420px; border-radius:50%; background:#C8845A; filter:blur(90px); opacity:.35; right:-120px; top:-140px; }
+.lp-cta-text { flex:1; position:relative; z-index:1; }
+.lp-cta-text .lp-kicker { text-align:start; }
+.lp-cta-text .lp-h2 { margin-bottom:22px; }
+.lp-cta-list { list-style:none; color:rgba(255,255,255,.8); display:grid; gap:10px; margin-bottom:30px; font-size:1rem; }
+.lp-cta-visual { position:relative; z-index:1; }
+.lp-footer { background:var(--earth); color:rgba(255,255,255,.6); padding:44px 60px; display:flex; flex-wrap:wrap; gap:20px; align-items:center; justify-content:space-between; }
+.lp-footer-links { display:flex; flex-wrap:wrap; gap:22px; }
+.lp-footer-links a { color:rgba(255,255,255,.75); text-decoration:none; font-size:.9rem; }
+.lp-footer-links a:hover { color:var(--gold2); }
+.lp-footer-copy { width:100%; font-size:.8rem; color:rgba(255,255,255,.4); }
+.reveal { opacity:0; transform:translateY(30px); transition:opacity .8s ease, transform .8s cubic-bezier(.2,.8,.2,1); }
+.reveal.visible { opacity:1; transform:none; }
+@media (prefers-reduced-motion: reduce) { .lp-fade, .reveal { opacity:1 !important; transform:none !important; animation:none !important; } .lp-orb { animation:none; } }
+
+/* Cartes artisans avec vraies photos */
+.card-photo.has-img { background-size:cover !important; background-position:center !important; }
+.card-avatar.has-img { background-size:cover; background-position:center; color:transparent; }
+.artisan-card { animation:cardIn .5s ease both; }
+@keyframes cardIn { from{opacity:0;transform:translateY(16px)} to{opacity:1;transform:none} }
+.artisan-card:hover .card-photo-main { transform:scale(1.04); }
+.card-photo-main { transition:transform .5s; }
+.search-banner { margin:0 60px; padding:12px 18px; border-radius:12px; background:#fff7ee; color:var(--earth2); font-size:.88rem; display:none; }
+.search-banner.show { display:block; margin-top:16px; }
+
+/* Barre client */
+.user-nav-actions { display:flex; align-items:center; gap:12px; }
+.btn-ghost { background:transparent; border:1.5px solid #ead8c4; color:var(--earth); padding:8px 16px; border-radius:50px; cursor:pointer; font-family:inherit; font-size:.85rem; font-weight:600; }
+.btn-ghost:hover { border-color:var(--clay); color:var(--clay); }
+.count-badge { display:inline-block; min-width:20px; padding:1px 6px; border-radius:20px; background:#e05555; color:white; font-size:.72rem; font-weight:700; margin-inline-start:6px; text-align:center; }
+
+@media (max-width:900px) {
+  .lp-stats { grid-template-columns:repeat(2,1fr); }
+  .lp-steps { grid-template-columns:1fr; gap:34px; }
+  .lp-cta { flex-direction:column; margin:20px; padding:36px 26px; }
+}
+@media (max-width:768px) {
+  .lp-nav, .lp-nav.scrolled { padding:12px 16px; }
+  .lp-nav .btn-outline { display:none; }
+  .lp-hero { padding:110px 20px 40px; min-height:auto; }
+  .lp-section { padding:60px 20px; }
+  .lp-search .btn-search { border-radius:0 0 16px 16px; padding:16px; }
+  .lp-search > .search-field:first-child { border-radius:16px 16px 0 0; }
+  .lp-footer { padding:34px 20px; }
+  .search-banner { margin:0 20px; }
+}
+/* ═══ DEVIS ═══ */
+.detail-cta-row { display:flex; gap:12px; flex-wrap:wrap; margin-bottom:22px; }
+.btn-quote {
+  flex:1; min-width:220px; background:linear-gradient(135deg,var(--clay),var(--clay2)); color:white; border:none;
+  padding:15px 24px; border-radius:14px; font-size:1rem; font-weight:700; cursor:pointer; font-family:inherit;
+  box-shadow:0 8px 24px rgba(200,132,90,.4); transition:all .25s;
+}
+.btn-quote:hover { transform:translateY(-2px); box-shadow:0 12px 30px rgba(200,132,90,.5); }
+.btn-call { display:inline-flex; align-items:center; justify-content:center; padding:15px 22px; border-radius:14px; background:#e8f7f4; color:var(--teal); font-weight:700; text-decoration:none; }
+.quote-form { display:none; background:#fdf8f2; border:1.5px solid #f0e2d2; border-radius:18px; padding:22px; margin-bottom:24px; animation:fadeIn .25s; }
+.quote-form.open { display:block; }
+.quote-form textarea, .quote-form input[type=tel], .quote-form input[type=text] {
+  width:100%; padding:11px 14px; border:1.5px solid #e8ddd3; border-radius:12px; font-family:inherit; font-size:.92rem; color:var(--earth); outline:none; background:white;
+}
+.quote-form textarea:focus, .quote-form input:focus { border-color:var(--clay); }
+.quote-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; }
+.q-card { background:white; border-radius:18px; padding:20px 22px; box-shadow:0 2px 18px var(--shadow); margin-bottom:14px; border-inline-start:4px solid var(--clay2); }
+.q-card.q-new { border-inline-start-color:#e05555; }
+.q-head { display:flex; justify-content:space-between; align-items:flex-start; gap:12px; flex-wrap:wrap; margin-bottom:8px; }
+.q-who { font-weight:700; color:var(--earth); }
+.q-meta { font-size:.8rem; color:#aaa; }
+.q-desc { color:#555; font-size:.92rem; line-height:1.6; white-space:pre-wrap; margin:8px 0; }
+.q-reply { background:#f1faf8; border-radius:12px; padding:10px 14px; font-size:.88rem; color:var(--teal); margin-top:8px; white-space:pre-wrap; }
+.q-actions { display:flex; gap:8px; flex-wrap:wrap; margin-top:12px; align-items:center; }
+.q-actions textarea { flex:1; min-width:200px; padding:9px 12px; border:1.5px solid #e8ddd3; border-radius:10px; font-family:inherit; font-size:.85rem; resize:vertical; }
+.q-btn { border:none; padding:8px 14px; border-radius:10px; cursor:pointer; font-weight:600; font-size:.82rem; font-family:inherit; }
+.q-btn.ok { background:#e8f7f4; color:var(--teal); } .q-btn.no { background:#ffeaea; color:#e05555; }
+.q-btn.done { background:#f3efe9; color:var(--earth2); } .q-btn.send { background:var(--clay); color:white; }
+.q-contact { display:inline-flex; gap:6px; align-items:center; padding:6px 12px; border-radius:10px; text-decoration:none; font-size:.82rem; font-weight:600; }
+.q-contact.tel { background:#f3efe9; color:var(--earth); } .q-contact.wa { background:#e7f8ee; color:#1c9d55; }
+.q-status { display:inline-block; padding:4px 10px; border-radius:20px; font-size:.75rem; font-weight:700; background:#f3efe9; color:var(--earth2); white-space:nowrap; }
+.q-status.q-nouveau { background:#ffeaea; color:#e05555; } .q-status.q-vu { background:#fff4e0; color:#c98a1c; }
+.q-status.q-accepte { background:#e8f7f4; color:var(--teal); } .q-status.q-refuse, .q-status.q-annule { background:#f1f1f1; color:#999; }
+.q-status.q-termine { background:#ece8ff; color:#6a55c9; }
+.nav-item .count-badge { margin-inline-start:auto; }
+.ac-item .ac-cat { display:block; font-size:.72rem; color:#bbb; margin-top:2px; }
+@media (max-width:768px) { .quote-grid { grid-template-columns:1fr; } }
+
+/* ═══ ARABE (droite à gauche) ═══ */
+html[dir=rtl] body, html[dir=rtl] button, html[dir=rtl] input, html[dir=rtl] textarea, html[dir=rtl] select { font-family:'Tajawal','DM Sans',sans-serif; }
+html[dir=rtl] .lp-title, html[dir=rtl] .lp-h2, html[dir=rtl] .page-title, html[dir=rtl] .search-hero-title,
+html[dir=rtl] .detail-name, html[dir=rtl] .lp-stat-num, html[dir=rtl] .logo, html[dir=rtl] .modal-logo { font-family:'Tajawal','Playfair Display',serif; }
+html[dir=rtl] .search-bar > .search-field:first-child { border-radius:0 16px 16px 0; }
+html[dir=rtl] .search-field { border-right:none; border-left:1px solid #f0e8df; }
+html[dir=rtl] .search-field:last-child { border-left:none; }
+html[dir=rtl] .lp-search .btn-search { border-radius:16px 0 0 16px; }
+html[dir=rtl] .sf-label { letter-spacing:0; }
+html[dir=rtl] .lp-kicker, html[dir=rtl] .lp-stat-lbl { letter-spacing:0; }
+html[dir=rtl] .toast { right:auto; left:30px; }
+@media (max-width:768px) {
+  html[dir=rtl] .search-field { border-left:none; }
+  html[dir=rtl] .lp-search .btn-search { border-radius:0 0 16px 16px; }
+  html[dir=rtl] .lp-search > .search-field:first-child { border-radius:16px 16px 0 0; }
+}
 </style>
 </head>
 <body>
@@ -1153,53 +1357,108 @@ body {
      LANDING PAGE
 ══════════════════════════════════ -->
 <div class="page active" id="page-landing">
-  <nav class="landing-nav">
-    <div class="logo">M3<span>alam</span></div>
+  <nav class="lp-nav" id="lp-nav">
+    <div class="logo" onclick="window.scrollTo({top:0,behavior:'smooth'})" style="cursor:pointer">M3<span>alam</span></div>
     <div class="nav-btns">
+      <button class="lang-btn" onclick="toggleLang()" data-lang-btn>عربي</button>
       <button class="btn-outline" onclick="openAuth('login')">Se connecter</button>
-      <button class="btn-primary" onclick="openAuth('register')">Inscription gratuite</button>
+      <button class="btn-primary" onclick="openAuth('register-artisan')">Devenir M3alam</button>
     </div>
   </nav>
 
-  <section class="hero">
-    <div class="hero-text">
-      <div class="hero-badge">🔨 Plateforme N°1 des Artisans</div>
-      <h1 class="hero-title">
-        Trouvez l'Artisan<br><em>Parfait</em><br>près de chez vous
+  <section class="lp-hero">
+    <div class="lp-orb lp-orb1"></div><div class="lp-orb lp-orb2"></div><div class="lp-orb lp-orb3"></div>
+    <div class="lp-hero-inner">
+      <div class="hero-badge lp-fade" style="--d:0s">🇲🇦 Les artisans du Maroc, près de chez vous</div>
+      <h1 class="lp-title lp-fade" style="--d:.1s">
+        <span>Trouvez votre</span> <span class="lp-rotator" id="lp-rotator">plombier</span><br>
+        <span>en quelques secondes</span>
       </h1>
-      <p class="hero-sub">
-        M3alam connecte les particuliers avec les meilleurs artisans qualifiés. Plombiers, électriciens, maçons, peintres… Trouvez l'expert qu'il vous faut en quelques clics.
-      </p>
-      <div class="hero-ctas">
-        <button class="btn-hero-main" onclick="openAuth('register')">🔍 Trouver un artisan</button>
-        <button class="btn-hero-sec" onclick="openAuth('register-artisan')">Je suis artisan</button>
+      <p class="lp-sub lp-fade" style="--d:.2s">Comparez les artisans de votre ville, découvrez leurs réalisations et leurs avis, puis demandez un devis gratuit.</p>
+
+      <div class="search-bar lp-search lp-fade" style="--d:.3s">
+        <div class="search-field">
+          <span class="sf-icon">🔨</span>
+          <div style="flex:1;position:relative">
+            <div class="sf-label">Métier</div>
+            <input class="sf-ac-input" id="home-metier-input" placeholder="Plombier, سباك, électricien…" autocomplete="off" oninput="acFilter('home-metier')" onfocus="acOpen('home-metier')" onblur="acBlur('home-metier')">
+            <input type="hidden" id="home-metier">
+          </div>
+          <span class="ac-clear" id="home-metier-clear" onclick="acClear('home-metier')" title="Effacer">✕</span>
+        </div>
+        <div class="search-field">
+          <span class="sf-icon">📍</span>
+          <div style="flex:1;position:relative">
+            <div class="sf-label">Ville</div>
+            <input class="sf-ac-input" id="home-city-input" placeholder="Meknès, مكناس, casa…" autocomplete="off" oninput="acFilter('home-city')" onfocus="acOpen('home-city')" onblur="acBlur('home-city')">
+            <input type="hidden" id="home-city">
+          </div>
+          <span class="ac-clear" id="home-city-clear" onclick="acClear('home-city')" title="Effacer">✕</span>
+        </div>
+        <button class="btn-search" onclick="goSearch()">🔍 Rechercher</button>
       </div>
-      <div class="hero-stats">
-        <div class="stat"><div class="stat-num">2,400+</div><div class="stat-lbl">Artisans</div></div>
-        <div class="stat"><div class="stat-num">15K+</div><div class="stat-lbl">Clients satisfaits</div></div>
-        <div class="stat"><div class="stat-num">48</div><div class="stat-lbl">Villes couvertes</div></div>
+
+      <div class="lp-popular lp-fade" style="--d:.4s">
+        <span class="lp-popular-lbl">Populaire :</span>
+        <button class="lp-chip" onclick="quickSearch('Plombier')">🚿 Plombier</button>
+        <button class="lp-chip" onclick="quickSearch('Électricien')">💡 Électricien</button>
+        <button class="lp-chip" onclick="quickSearch('Peintre')">🎨 Peintre</button>
+        <button class="lp-chip" onclick="quickSearch('Technicien climatisation')">❄️ Climatisation</button>
+        <button class="lp-chip" onclick="quickSearch('Menuisier bois')">🪚 Menuisier</button>
+        <button class="lp-chip" onclick="quickSearch('Maçon')">🧱 Maçon</button>
       </div>
+      <div class="lp-hint lp-fade" style="--d:.5s">✨ Recherche intelligente : tapez même avec une faute ou en arabe — « mekness », « سباك », « casa »…</div>
     </div>
 
-    <div class="hero-visual">
-      <div class="float-card fc-main">
-        <div class="fc-avatar" style="background:linear-gradient(135deg,#C8845A,#D4A853)">🔧</div>
-        <div class="fc-name">Artisan Certifié</div>
-        <div class="fc-meta">Plombier · Casablanca</div>
-        <div class="stars">★★★★★</div>
-        <div style="margin-top:8px"><span class="fc-tag">Disponible</span></div>
-      </div>
-      <div class="float-card fc-2">
-        <div class="fc-avatar" style="background:linear-gradient(135deg,#2A7B6F,#3DAD9C)">⚡</div>
-        <div class="fc-name">Expert Électricité</div>
-        <div class="fc-meta">Électricien · Rabat</div>
-        <div class="stars">★★★★☆</div>
-      </div>
-      <div class="float-card fc-3">
-        <div class="fc-avatar" style="background:linear-gradient(135deg,#8B4513,#C8845A)">🏠</div>
-        <div class="fc-name">Maître Maçon</div>
-        <div class="fc-meta">Maçon · Marrakech</div>
-        <div class="stars">★★★★★</div>
+    <div class="lp-stats">
+      <div class="lp-stat reveal"><div class="lp-stat-num" id="stat-artisans" data-count="0">0</div><div class="lp-stat-lbl">Artisans inscrits</div></div>
+      <div class="lp-stat reveal"><div class="lp-stat-num" id="stat-cities" data-count="0">0</div><div class="lp-stat-lbl">Villes couvertes</div></div>
+      <div class="lp-stat reveal"><div class="lp-stat-num" id="stat-reviews" data-count="0">0</div><div class="lp-stat-lbl">Avis clients</div></div>
+      <div class="lp-stat reveal"><div class="lp-stat-num" id="stat-rating" data-count="0" data-decimals="1">—</div><div class="lp-stat-lbl">Note moyenne ★</div></div>
+    </div>
+  </section>
+
+  <section class="lp-section reveal">
+    <div class="lp-kicker">Catégories</div>
+    <h2 class="lp-h2">Explorez par métier</h2>
+    <div class="lp-cats" id="lp-cats"></div>
+  </section>
+
+  <section class="lp-section lp-steps-wrap reveal">
+    <div class="lp-kicker">Simple et gratuit</div>
+    <h2 class="lp-h2">Comment ça marche ?</h2>
+    <div class="lp-steps">
+      <div class="lp-step"><div class="lp-step-num">1</div><div class="lp-step-ic">🔍</div><div class="lp-step-t">Cherchez</div><div class="lp-step-d">Indiquez le métier et votre ville, même approximativement.</div></div>
+      <div class="lp-step"><div class="lp-step-num">2</div><div class="lp-step-ic">⭐</div><div class="lp-step-t">Comparez</div><div class="lp-step-d">Photos de réalisations, avis clients, tarifs et badge « vérifié ».</div></div>
+      <div class="lp-step"><div class="lp-step-num">3</div><div class="lp-step-ic">📩</div><div class="lp-step-t">Demandez un devis</div><div class="lp-step-d">Décrivez votre besoin : l'artisan vous répond et vous rappelle.</div></div>
+    </div>
+  </section>
+
+  <section class="lp-section reveal" id="lp-featured-section">
+    <div class="lp-kicker">Les mieux notés</div>
+    <h2 class="lp-h2">Artisans à la une</h2>
+    <div class="artisan-grid" id="lp-featured"></div>
+    <div style="text-align:center;margin-top:28px"><button class="btn-hero-main" onclick="goSearch()">Voir tous les artisans →</button></div>
+  </section>
+
+  <section class="lp-cta reveal">
+    <div class="lp-cta-text">
+      <div class="lp-kicker" style="color:var(--gold2)">Vous êtes artisan ?</div>
+      <h2 class="lp-h2" style="color:white;text-align:start">Recevez de nouveaux clients chaque semaine</h2>
+      <ul class="lp-cta-list">
+        <li>✅ Inscription et profil 100 % gratuits</li>
+        <li>📷 Montrez vos plus belles réalisations</li>
+        <li>📩 Recevez des demandes de devis de votre ville</li>
+        <li>🏅 Obtenez le badge « Artisan vérifié »</li>
+      </ul>
+      <button class="btn-hero-main" onclick="openAuth('register-artisan')">Créer mon profil gratuit</button>
+    </div>
+    <div class="lp-cta-visual">
+      <div class="float-card" style="position:relative;width:240px">
+        <div class="fc-avatar" style="background:linear-gradient(135deg,#C8845A,#D4A853)">📩</div>
+        <div class="fc-name">Nouvelle demande</div>
+        <div class="fc-meta">Fuite sous l'évier · Meknès</div>
+        <div style="margin-top:8px"><span class="fc-tag">À l'instant</span></div>
       </div>
     </div>
   </section>
@@ -1217,6 +1476,16 @@ body {
     </div>
   </div>
 
+  <footer class="lp-footer">
+    <div class="logo">M3<span>alam</span></div>
+    <div class="lp-footer-links">
+      <a href="#" onclick="event.preventDefault();goSearch()">Trouver un artisan</a>
+      <a href="#" onclick="event.preventDefault();openAuth('register-artisan')">Devenir M3alam</a>
+      <a href="#" onclick="event.preventDefault();openAuth('login')">Se connecter</a>
+      <a href="#" onclick="event.preventDefault();toggleLang()" data-lang-btn>عربي</a>
+    </div>
+    <div class="lp-footer-copy">© <span id="lp-year"></span> M3alam — La plateforme des artisans du Maroc</div>
+  </footer>
 </div>
 
 <!-- ══════════════════════════════════
@@ -1308,7 +1577,9 @@ body {
       <button class="nav-item active" onclick="showArtisanSection('stats',this)"><span class="nav-icon">📊</span>Tableau de bord</button>
       <button class="nav-item" onclick="showArtisanSection('profile',this)"><span class="nav-icon">👤</span>Mon profil</button>
       <button class="nav-item" onclick="showArtisanSection('photos',this)"><span class="nav-icon">📷</span>Mes photos</button>
+      <button class="nav-item" onclick="showArtisanSection('quotes',this)"><span class="nav-icon">📩</span>Demandes de devis<span class="count-badge" id="artisan-quotes-badge" style="display:none">0</span></button>
       <button class="nav-item" onclick="showArtisanSection('reviews',this)"><span class="nav-icon">⭐</span>Avis clients</button>
+      <button class="nav-item" onclick="toggleLang()"><span class="nav-icon">🌐</span><span data-lang-btn>عربي</span></button>
     </nav>
     <div class="sidebar-logout">
       <button class="nav-item" onclick="logout()" style="color:rgba(255,100,100,0.7)"><span class="nav-icon">🚪</span>Déconnexion</button>
@@ -1323,10 +1594,10 @@ body {
         <div class="page-subtitle">Bienvenue ! Voici un aperçu de votre activité.</div>
       </div>
       <div class="stats-row">
-        <div class="stat-card"><div class="sc-icon">👁️</div><div class="sc-val">248</div><div class="sc-lbl">Vues du profil</div></div>
-        <div class="stat-card"><div class="sc-icon">📞</div><div class="sc-val">32</div><div class="sc-lbl">Contacts reçus</div></div>
-        <div class="stat-card"><div class="sc-icon">⭐</div><div class="sc-val" id="artisan-rating-stat">4.8</div><div class="sc-lbl">Note moyenne</div></div>
-        <div class="stat-card"><div class="sc-icon">💬</div><div class="sc-val" id="artisan-reviews-count">12</div><div class="sc-lbl">Avis reçus</div></div>
+        <div class="stat-card"><div class="sc-icon">👁️</div><div class="sc-val" id="artisan-views-stat">0</div><div class="sc-lbl">Vues du profil</div></div>
+        <div class="stat-card" style="cursor:pointer" onclick="showArtisanSection('quotes',document.querySelectorAll('.nav-item')[3])"><div class="sc-icon">📩</div><div class="sc-val" id="artisan-quotes-stat">0</div><div class="sc-lbl">Demandes de devis</div></div>
+        <div class="stat-card"><div class="sc-icon">⭐</div><div class="sc-val" id="artisan-rating-stat">—</div><div class="sc-lbl">Note moyenne</div></div>
+        <div class="stat-card"><div class="sc-icon">💬</div><div class="sc-val" id="artisan-reviews-count">0</div><div class="sc-lbl">Avis reçus</div></div>
       </div>
       <div style="background:white;border-radius:20px;padding:28px;box-shadow:0 2px 20px var(--shadow)">
         <div style="font-family:'Playfair Display',serif;font-size:1.2rem;font-weight:700;color:var(--earth);margin-bottom:16px">✅ Complétez votre profil</div>
@@ -1386,8 +1657,8 @@ body {
             </div>
             <div class="form-field"><label>Années d'expérience</label>
               <select id="pf-exp">
-                <option>Moins d'1 an</option><option>1-3 ans</option><option>3-5 ans</option>
-                <option>5-10 ans</option><option>Plus de 10 ans</option>
+                <option value="Moins d'1 an">Moins d'1 an</option><option value="1-3 ans">1-3 ans</option><option value="3-5 ans">3-5 ans</option>
+                <option value="5-10 ans">5-10 ans</option><option value="Plus de 10 ans">Plus de 10 ans</option>
               </select>
             </div>
             <div class="form-field"><label>Ville</label>
@@ -1446,6 +1717,15 @@ body {
       </div>
     </div>
 
+    <!-- DEMANDES DE DEVIS -->
+    <div class="artisan-section" id="section-quotes">
+      <div class="page-header">
+        <div class="page-title">Demandes de devis</div>
+        <div class="page-subtitle">Les clients qui souhaitent faire appel à vous</div>
+      </div>
+      <div id="artisan-quotes-list"></div>
+    </div>
+
     <!-- REVIEWS -->
     <div class="artisan-section" id="section-reviews">
       <div class="page-header">
@@ -1462,10 +1742,18 @@ body {
 ══════════════════════════════════ -->
 <div class="page" id="page-user">
   <nav class="user-nav">
-    <div class="logo" style="color:var(--clay)">M3<span style="color:var(--gold)">alam</span></div>
-    <div style="display:flex;align-items:center;gap:16px">
-      <span style="font-size:0.85rem;color:#999" id="user-greeting">Bonjour !</span>
-      <button class="btn-primary" style="padding:8px 20px;font-size:0.85rem" onclick="logout()">Déconnexion</button>
+    <div class="logo" style="color:var(--clay);cursor:pointer" onclick="showPage('landing')">M3<span style="color:var(--gold)">alam</span></div>
+    <div class="user-nav-actions">
+      <button class="lang-btn dark" onclick="toggleLang()" data-lang-btn>عربي</button>
+      <span style="font-size:0.85rem;color:#999" id="user-greeting"></span>
+      <span id="user-nav-guest" class="user-nav-actions">
+        <button class="btn-ghost" onclick="openAuth('login')">Se connecter</button>
+        <button class="btn-primary" style="padding:8px 20px;font-size:0.85rem" onclick="openAuth('register')">Inscription gratuite</button>
+      </span>
+      <span id="user-nav-logged" class="user-nav-actions" style="display:none">
+        <button class="btn-ghost" onclick="openMyQuotes()">📩 Mes demandes<span class="count-badge" id="my-quotes-badge" style="display:none">0</span></button>
+        <button class="btn-primary" style="padding:8px 20px;font-size:0.85rem" onclick="logout()">Déconnexion</button>
+      </span>
     </div>
   </nav>
 
@@ -1505,6 +1793,7 @@ body {
     <button class="filter-chip" onclick="setFilter('exp',this)">🎖️ Expérimentés</button>
   </div>
 
+  <div class="search-banner" id="search-banner"></div>
   <div class="results-section">
     <div class="results-header">
       <div class="results-count"><strong id="results-num">0</strong> artisans trouvés</div>
@@ -1534,6 +1823,25 @@ body {
       </div>
     </div>
     <div class="detail-body">
+      <div class="detail-cta-row">
+        <button class="btn-quote" onclick="openQuoteForm()">📩 Demander un devis gratuit</button>
+        <a class="btn-call" id="detail-call" href="#" style="display:none">📞 Appeler</a>
+      </div>
+      <div class="quote-form" id="quote-form">
+        <div class="detail-section-title">Votre demande de devis</div>
+        <div class="field"><label>Décrivez votre besoin *</label>
+          <textarea id="q-desc" rows="4" maxlength="2000" placeholder="Ex : fuite sous l'évier de la cuisine, à réparer cette semaine…"></textarea></div>
+        <div class="quote-grid">
+          <div class="field"><label>Ville</label>
+            <div class="ac-wrap"><input class="ac-input" id="q-city-input" placeholder="Votre ville" autocomplete="off" oninput="acFilter('q-city')" onfocus="acOpen('q-city')" onblur="acBlur('q-city')"><input type="hidden" id="q-city"></div></div>
+          <div class="field"><label>Téléphone *</label><input type="tel" id="q-phone" placeholder="06 XX XX XX XX" maxlength="40"></div>
+          <div class="field"><label>Date souhaitée</label><input type="text" id="q-date" placeholder="Ex : samedi matin, dès que possible…" maxlength="80"></div>
+        </div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <button class="btn-send-review" onclick="submitQuote()">Envoyer la demande</button>
+          <button class="btn-ghost" style="margin-top:8px" onclick="closeQuoteForm()">Annuler</button>
+        </div>
+      </div>
       <div class="detail-grid">
         <div>
           <div class="detail-section-title">À propos</div>
@@ -1573,6 +1881,18 @@ body {
         <div id="detail-reviews-list"></div>
       </div>
     </div>
+  </div>
+</div>
+
+<!-- MES DEMANDES DE DEVIS (client) -->
+<div class="modal-overlay" id="myquotes-modal" onclick="if(event.target===this)closeMyQuotes()">
+  <div class="modal" style="max-width:640px">
+    <div class="modal-header">
+      <div class="modal-logo">📩 <span>Mes demandes de devis</span></div>
+      <div class="modal-subtitle">Suivez les réponses des artisans</div>
+      <button class="modal-close" onclick="closeMyQuotes()">✕</button>
+    </div>
+    <div class="modal-body" id="myquotes-list" style="max-height:65vh;overflow-y:auto"></div>
   </div>
 </div>
 
@@ -1902,6 +2222,7 @@ class SupaTable {
     return this;
   }
   eq(col, val) { this._filters.push(col + '=eq.' + encodeURIComponent(val)); return this; }
+  gte(col, val) { this._filters.push(col + '=gte.' + encodeURIComponent(val)); return this; }
   order(col, opts) { this._orderCol = col; this._orderAsc = !(opts && opts.ascending === false); return this; }
   single() { this._single = true; return this; }
   insert(row) { this._method = 'POST'; this._body = row; return this; }
@@ -2425,7 +2746,7 @@ async function doRegister() {
   const lname = document.getElementById('reg-lname').value.trim();
   const email = document.getElementById('reg-email').value.trim().toLowerCase();
   const phone = document.getElementById('reg-phone').value.trim();
-  const city  = acVal('reg-city');
+  const city  = (SMART.resolve('ville', acVal('reg-city'), 70) || {}).fr || acVal('reg-city');
   const pwd   = document.getElementById('reg-pwd').value;
 
   if (!fname||!lname||!email||!phone||!city||!pwd) { showToast('⚠️ Remplissez tous les champs'); return; }
@@ -2480,13 +2801,17 @@ function loginAsArtisan(artisan) {
 }
 function loginAsUser(user) {
   currentUser = { ...user, role:'user' };
+  updateNavs();
   closeAuth();
+  // Si l'on était sur une fiche artisan, on y reste
+  if (document.getElementById('detail-modal').classList.contains('open')) { refreshMyQuotesBadge(); return; }
   showPage('user');
   initUserPage();
 }
 async function logout() {
   await auth.signOut();
   currentUser = null;
+  updateNavs();
   showPage('landing');
 }
 
@@ -2509,8 +2834,9 @@ async function initArtisanDashboard() {
   document.getElementById('artisan-name-nav').textContent   = (a.name||'').split(' ')[0];
   document.getElementById('artisan-big-avatar').childNodes[0].textContent = initial;
   document.getElementById('profile-display-name').textContent   = a.name||'';
-  document.getElementById('profile-display-metier').textContent = a.metier||'Métier non renseigné';
-  document.getElementById('profile-display-city').textContent   = a.city||'';
+  document.getElementById('profile-display-metier').textContent = displayName('metier', a.metier)||tr('Métier non renseigné');
+  document.getElementById('profile-display-city').textContent   = displayName('ville', a.city)||'';
+  loadArtisanQuotes(); loadArtisanViews();
 
   // Pre-fill form
   if(a.name){const p=a.name.split(' ');document.getElementById('pf-fname').value=p[0]||'';document.getElementById('pf-lname').value=p.slice(1).join(' ')||'';}
@@ -2558,6 +2884,7 @@ async function initArtisanDashboard() {
 }
 
 function showArtisanSection(name, el) {
+  if (name === 'quotes') openArtisanQuotes();
   document.querySelectorAll('.artisan-section').forEach(s=>s.classList.remove('active'));
   document.getElementById('section-'+name).classList.add('active');
   if(el){document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));el.classList.add('active');}
@@ -2575,9 +2902,9 @@ async function saveProfile() {
   const fname  = document.getElementById('pf-fname').value.trim();
   const lname  = document.getElementById('pf-lname').value.trim();
   const phone  = document.getElementById('pf-phone').value.trim();
-  const metier = acVal('pf-metier');
+  const metier = (SMART.resolve('metier', acVal('pf-metier'), 70) || {}).fr || acVal('pf-metier');
   const exp    = document.getElementById('pf-exp').value;
-  const city   = acVal('pf-city');
+  const city   = (SMART.resolve('ville', acVal('pf-city'), 70) || {}).fr || acVal('pf-city');
   const rate   = document.getElementById('pf-rate').value;
   const bio      = document.getElementById('pf-bio').value.trim();
   const skills   = getSelectedSkills();
@@ -2597,8 +2924,8 @@ async function saveProfile() {
   currentUser = {...currentUser, ...updated, role:'artisan'};
 
   document.getElementById('profile-display-name').textContent   = updated.name;
-  document.getElementById('profile-display-metier').textContent = metier;
-  document.getElementById('profile-display-city').textContent   = city;
+  document.getElementById('profile-display-metier').textContent = displayName('metier', metier);
+  document.getElementById('profile-display-city').textContent   = displayName('ville', city);
   document.getElementById('artisan-name-nav').textContent = fname;
 
   updateChecklist();
@@ -2728,11 +3055,12 @@ function renderArtisanReviews(revs) {
 //  USER PAGE
 // ═══════════════════════════════════════
 async function initUserPage() {
-  document.getElementById('user-greeting').textContent = `Bonjour, ${(currentUser.name||'').split(' ')[0]} !`;
-  showToast('⏳ Chargement des artisans...');
-  await Promise.all([loadArtisans(), loadAllReviews()]);
+  updateNavs();
+  if (!DB.artisans.length) showToast('⏳ Chargement des artisans...');
+  await Promise.all([loadArtisans(), loadAllReviews(), loadAllPhotos()]);
   displayedArtisans = [...DB.artisans];
-  sortAndRender();
+  applyFilter();
+  refreshMyQuotesBadge();
 }
 
 // Lit la valeur d'un champ autocomplete (hidden ou texte visible)
@@ -2746,15 +3074,9 @@ function acVal(id) {
 }
 
 function searchArtisans() {
-  const metier = acVal('search-metier');
-  const city   = acVal('search-city');
-  displayedArtisans = DB.artisans.filter(a =>
-    (!metier || (a.metier||'').toLowerCase().includes(metier.toLowerCase())) &&
-    (!city   || (a.city||'').toLowerCase().includes(city.toLowerCase()))
-  );
   currentFilter='all';
   document.querySelectorAll('.filter-chip').forEach((c,i)=>c.classList.toggle('active',i===0));
-  sortAndRender();
+  applyFilter();
 }
 
 function setFilter(f,el){
@@ -2764,20 +3086,46 @@ function setFilter(f,el){
   applyFilter();
 }
 
+function artisanMatchesSearch(a, metier, city) {
+  if (currentCategory) {
+    const r = SMART.resolve('metier', a.metier);
+    if (!r || r.cat !== currentCategory) return false;
+  }
+  return SMART.matches('metier', metier, a.metier) && SMART.matches('ville', city, a.city);
+}
+
+function updateSearchBanner(metier, city) {
+  const b = document.getElementById('search-banner'); if (!b) return;
+  const parts = [];
+  const fix = (type, txt) => {
+    if (!txt) return;
+    const r = SMART.resolve(type, txt);
+    if (r && SMART.norm(r.fr) !== SMART.norm(txt) && SMART.norm(r.ar) !== SMART.norm(txt))
+      parts.push(`« ${esc(txt)} » → <strong>${esc(displayName(type, r.fr))}</strong>`);
+  };
+  fix('metier', metier); fix('ville', city);
+  if (currentCategory) parts.push(`${tr('Catégorie')} : <strong>${esc(tr(currentCategory.replace(/^\S+\s+/, '')))}</strong> <a href="#" onclick="event.preventDefault();currentCategory='';applyFilter()">✕</a>`);
+  if (!parts.length) {
+    const vals = [[ 'metier', metier ], [ 'ville', city ]].filter(x => x[1]).map(([t, v]) => `<strong>${esc(displayName(t, v))}</strong>`);
+    if (vals.length) parts.push(vals.join(' · '));
+  }
+  b.innerHTML = parts.length ? '✨ ' + tr('Résultats pour') + ' : ' + parts.join(' · ') : '';
+  b.classList.toggle('show', parts.length > 0);
+}
+
 function applyFilter(){
-  let base=[...DB.artisans];
   const metier = acVal('search-metier');
   const city   = acVal('search-city');
-  if(metier) base=base.filter(a=>(a.metier||'').toLowerCase().includes(metier.toLowerCase()));
-  if(city)   base=base.filter(a=>(a.city||'').toLowerCase().includes(city.toLowerCase()));
+  let base = DB.artisans.filter(a => artisanMatchesSearch(a, metier, city));
   switch(currentFilter){
     case 'top':       base=base.filter(a=>getAvgRating(a.id)>=4); break;
     case 'available': base=base.filter(a=>a.available); break;
-    case 'cheap':     base=base.filter(a=>a.rate<=150); break;
+    case 'cheap':     base=base.filter(a=>a.rate && a.rate<=150); break;
     case 'verified':  base=base.filter(a=>a.verified); break;
     case 'exp':       base=base.filter(a=>a.exp==='5-10 ans'||a.exp==='Plus de 10 ans'); break;
   }
   displayedArtisans=base;
+  updateSearchBanner(metier, city);
   sortAndRender();
 }
 
@@ -2803,74 +3151,37 @@ function renderArtisanGrid(artisans){
   const grid=document.getElementById('artisan-grid');
   document.getElementById('results-num').textContent=artisans.length;
   if(!artisans.length){
-    grid.innerHTML='<div class="empty-state" style="grid-column:1/-1"><div class="es-icon">🔍</div><div class="es-title">Aucun artisan trouvé</div><div class="es-sub">Modifiez vos critères de recherche</div></div>';
+    grid.innerHTML='<div class="empty-state" style="grid-column:1/-1"><div class="es-icon">🔍</div><div class="es-title">'+tr('Aucun artisan trouvé')+'</div><div class="es-sub">'+tr('Modifiez vos critères de recherche')+'</div></div>';
     return;
   }
-  grid.innerHTML=artisans.map(a=>{
-    const revs=DB.reviews.filter(r=>r.artisanId===a.id);
-    const avg=revs.length?(revs.reduce((s,r)=>s+r.rating,0)/revs.length).toFixed(1):'Nouveau';
-    const stars=revs.length?getStars(+avg):'☆☆☆☆☆';
-    const skills=(a.skills||[]).slice(0,3);
-    const photos=[0,1,2].map(i=>`background:${PHOTO_GRADIENTS[(a.id.charCodeAt(1)+i)%PHOTO_GRADIENTS.length]}`);
-    return `
-    <div class="artisan-card" onclick="openDetail(${jsArg(a.id)})">
-      <div class="card-photos">
-        <div class="card-photos-grid">
-          <div class="card-photo card-photo-main" style="${photos[0]}"></div>
-          <div style="display:grid;grid-template-rows:1fr 1fr">
-            <div class="card-photo" style="${photos[1]}"></div>
-            <div class="card-photo" style="${photos[2]}"></div>
-          </div>
-        </div>
-        <div class="card-badge ${a.verified?'verified':''}">${a.verified?'🏅 Vérifié':'⏳ En attente'}</div>
-      </div>
-      <div class="card-body">
-        <div class="card-header">
-          <div class="card-avatar">${esc((a.name||'?')[0])}</div>
-          <div>
-            <div class="card-name">${esc(a.name)}</div>
-            <div class="card-metier">${esc(a.metier||'Métier non défini')}</div>
-            <div class="card-loc">📍 ${esc(a.city||'—')}</div>
-          </div>
-        </div>
-        <div class="card-rating">
-          <span class="rating-stars">${stars}</span>
-          <span class="rating-val">${avg}</span>
-          <span class="rating-count">(${revs.length} avis)</span>
-          ${a.available?'<span style="margin-left:auto;font-size:0.75rem;color:var(--teal);font-weight:600">✅ Disponible</span>':'<span style="margin-left:auto;font-size:0.75rem;color:#ccc">⛔ Occupé</span>'}
-        </div>
-        <div class="card-tags">${skills.map(s=>`<span class="ctag">${esc(s)}</span>`).join('')}</div>
-        <div class="card-footer">
-          <div class="card-price">${a.rate?esc(a.rate)+' DH':'Sur devis'} <span>/heure</span></div>
-          <button class="btn-contact" onclick="event.stopPropagation();openDetail(${jsArg(a.id)})">Contacter</button>
-        </div>
-      </div>
-    </div>`;
-  }).join('');
+  grid.innerHTML=artisans.map(cardHTML).join('');
 }
 
 // ═══════════════════════════════════════
 //  DETAIL MODAL
 // ═══════════════════════════════════════
-function openDetail(id){
+function openDetail(id, keepState){
   const a=DB.artisans.find(x=>x.id===id); if(!a) return;
+  if (!keepState) { closeQuoteForm(); supa.rpc('track_profile_view', { p_artisan_id: id }); }
   currentDetailArtisan=a;
+  const call = document.getElementById('detail-call');
+  if (call) { const ph = (a.phone||'').replace(/[^0-9+]/g,''); call.style.display = ph ? '' : 'none'; call.href = 'tel:' + ph; }
   const revs=DB.reviews.filter(r=>r.artisanId===id);
   const avg=revs.length?(revs.reduce((s,r)=>s+r.rating,0)/revs.length).toFixed(1):'Nouveau';
 
   document.getElementById('detail-name').textContent=a.name;
-  document.getElementById('detail-meta').textContent=`${a.metier||''} · ${a.city||''} · ★ ${avg} (${revs.length} avis)`;
-  document.getElementById('detail-bio').textContent=a.bio||'Aucune description renseignée.';
+  document.getElementById('detail-meta').textContent=`${displayName('metier', a.metier)||''} · ${displayName('ville', a.city)||''} · ★ ${avg} (${revs.length} ${tr('avis')})`;
+  document.getElementById('detail-bio').textContent=a.bio||tr('Aucune description renseignée.');
   document.getElementById('detail-tags').innerHTML=(a.skills||[]).map(s=>`<span class="ctag">${esc(s)}</span>`).join('');
 
   document.getElementById('detail-info-list').innerHTML=[
-    ['📍','Ville',a.city||'—'],
-    ['💼','Métier',a.metier||'—'],
-    ['🎖️','Expérience',a.exp||'—'],
-    ['💰','Tarif',a.rate?(a.rate+' DH/h'):'Sur devis'],
-    ['📞','Téléphone',a.phone||'+212 6XX XXX XXX'],
-    ['✅','Statut',a.available?'Disponible':'Actuellement occupé'],
-    ['🏅','Vérification',a.verified?'Artisan vérifié':'En attente'],
+    ['📍','Ville',displayName('ville', a.city)||'—'],
+    ['💼','Métier',displayName('metier', a.metier)||'—'],
+    ['🎖️','Expérience',tr(a.exp)||'—'],
+    ['💰','Tarif',a.rate?(a.rate+' '+tr('DH/h')):tr('Sur devis')],
+    ['📞','Téléphone',a.phone||'—'],
+    ['✅','Statut',tr(a.available?'Disponible':'Actuellement occupé')],
+    ['🏅','Vérification',tr(a.verified?'Artisan vérifié':'En attente')],
   ].map(([ic,lb,v])=>`<div class="dil-item"><span class="dil-icon">${ic}</span><div><div class="dil-val">${esc(v)}</div><div class="dil-lbl">${lb}</div></div></div>`).join('');
 
   // Réseaux sociaux
@@ -2917,8 +3228,7 @@ function openDetail(id){
   });
 
   renderDetailReviews(revs);
-  resetStars();
-  document.getElementById('review-text').value='';
+  if (!keepState) { resetStars(); document.getElementById('review-text').value=''; }
   document.getElementById('detail-modal').classList.add('open');
 }
 
@@ -2948,6 +3258,7 @@ function setReviewStar(n){
 function resetStars(){ reviewStars=0; document.querySelectorAll('.star-btn').forEach(b=>b.classList.remove('active')); }
 
 async function submitReview(){
+  if (!currentUser) { showToast('🔐 Connectez-vous pour laisser un avis'); openAuth('login'); return; }
   if(!reviewStars){ showToast('⚠️ Sélectionnez une note'); return; }
   const text=document.getElementById('review-text').value.trim();
   if(!text){ showToast('⚠️ Écrivez votre avis'); return; }
@@ -2970,7 +3281,7 @@ async function submitReview(){
 function showToast(msg){
   const t=document.getElementById('toast');
   if (!t) { console.log('TOAST:', msg); return; }
-  t.textContent = msg;
+  t.textContent = tr(msg);
   t.style.cssText = 'position:fixed;bottom:30px;right:30px;background:#3D2B1F;color:white;padding:14px 22px;border-radius:12px;font-size:0.9rem;font-weight:500;box-shadow:0 8px 28px rgba(0,0,0,0.3);z-index:999999;opacity:1;transition:opacity 0.3s;pointer-events:none;display:flex;align-items:center;gap:10px;';
   clearTimeout(t._timer);
   t._timer = setTimeout(()=>{ t.style.opacity='0'; setTimeout(()=>t.style.cssText='',300); }, 3200);
@@ -3092,6 +3403,436 @@ const AR_METIERS = {
 };
 
 // ═══════════════════════════════════════
+//  RECHERCHE INTELLIGENTE — villes & métiers
+//  Tolère accents, majuscules, fautes de frappe, arabe, darija
+// ═══════════════════════════════════════
+const AR_VILLES_EXTRA = {
+  'Ben Slimane':'بن سليمان','Nouaceur':'النواصر','Médiouna':'مديونة','Aïn Harrouda':'عين حرودة',
+  'Skhirate':'الصخيرات','Kelaa des Sraghna':'قلعة السراغنة','Chichaoua':'شيشاوة','Youssoufia':'اليوسفية',
+  'Chtouka Aït Baha':'اشتوكة آيت باها','Massa':'ماسة','Tétouan':'تطوان','El Jadida':'الجديدة',
+};
+const CITY_ALIASES = {
+  'Casablanca':['casa','casablanka','dar beida','dar el beida','dar lbida','darbida','anfa','كازا','كازابلانكا','الدار البيضا','البيضاء'],
+  'Fès':['fez','fas','fass'],
+  'Meknès':['meknes','meknas','miknas','meknass','mknas'],
+  'Marrakech':['marrakesh','marakech','marrakch','mrrakch','marrakesch'],
+  'Tanger':['tangier','tangiers','tanja','tangeir'],
+  'Tétouan':['tetouan','tetuan','tetwan','titawin'],
+  'Rabat':['rbat','ribat'],
+  'Salé':['sale','sla','slaa'],
+  'Kénitra':['kenitra','qnitra','knitra'],
+  'Témara':['temara','tmara'],
+  'El Jadida':['al jadida','eljadida','jdida','mazagan'],
+  'Oujda':['wjda','wejda','ojda'],
+  'Laâyoune':['laayoune','layoune','laayoun','el aaiun','layoun'],
+  'Al Hoceïma':['al hoceima','alhoceima','hoceima','el hoceima','hosseima'],
+  'Béni Mellal':['beni mellal','benimellal','bni mellal','beni melal'],
+  'Ben Slimane':['benslimane','bensliman','ben sliman'],
+  'Mohammedia':['mohamedia','fedala','mohammadia'],
+  'Essaouira':['mogador','sawira','swira','essaouera'],
+  'Chefchaouen':['chaouen','chefchawen','xauen','chefchaoun'],
+  'Khouribga':['khribga'],
+  'Errachidia':['rachidia','errachidiya'],
+  'Ouarzazate':['warzazat','ouarzazat','warzazate'],
+  'Settat':['stat'],
+  'Safi':['asfi'],
+  'Inezgane':['nzgane','inzegane'],
+  'Ifrane':['ifran'],
+  'Ait Melloul':['ait mellol','aitmelloul'],
+  'Kelaa des Sraghna':['kelaa','qalaat sraghna','kalaa'],
+};
+const METIER_ALIASES = {
+  'Plombier':['plomberie','plombie','plombi','plumber','sbbak','sebbak','fuite','tuyauterie','بلومبي','ترصيص','سباك'],
+  'Électricien':['electricite','electricien','trisian','triciti','tricien','electrician','kahrabai','تريسيان','تريسيتي','كهرباء','الضو'],
+  'Maçon':['macon','maconnerie','bennay','bnay','mason','construction','بناي','البني'],
+  'Peintre':['peinture','sebbagh','sbagh','sabbagh','painter','صباغ','الصباغة'],
+  'Menuisier bois':['menuisier','menuiserie','njjar','nejjar','najjar','carpenter','نجار','نجارة'],
+  'Menuisier aluminium':['aluminium','alu','الومنيوم','ألمنيوم'],
+  'Carreleur':['carrelage','zlayji','zellaji','tiles','زلايجي','الزليج','كاريلاج'],
+  'Plâtrier':['platre','jebbas','jbbas','placo','جباص'],
+  'Staffeur / Gypserie':['gebs','gypse','staff','جبص','الجبص'],
+  'Mosaïste / Zellige':['zellige','zellij','zlij','mosaique','زليج'],
+  'Serrurier':['serrurerie','serrure','cle','haddad','حداد','مفاتيح'],
+  'Technicien climatisation':['clim','climatiseur','climatisation','klima','air conditionne','كليماتيزور','كليما','تكييف'],
+  'Frigoriste':['frigo','froid','refrigerateur','فريكو','ثلاجة'],
+  'Mécanicien automobile':['mecanicien','mecanique','mikanisyan','mechanic','garage','ميكانيسيان','ميكانيك','ميكانيكي'],
+  'Jardinier':['jardin','jardini','gardener','جرديني','الجردة'],
+  'Agent de nettoyage':['nettoyage','menage','femme de menage','cleaning','tnqiya','khddama','تنظيف','نظافة','خدامة'],
+  'Déménageur':['demenagement','demenager','camion','نقل الأثاث','الرحيل'],
+  'Technicien informatique':['informatique','informaticien','ordinateur','pc','حاسوب','بيسي'],
+  'Couturier / Tailleur':['couture','tailleur','khayat','خياط','خياطة'],
+  'Vitrier':['vitre','verre','vitrerie','zjaj','زجاج'],
+  'Tapissier':['tapisserie','salon marocain','mnajjed','sdader','منجد','الصالون'],
+  'Chauffeur':['taxi','driver','سائق','شيفور'],
+  'Réparateur électroménager':['electromenager','machine a laver','lave linge','تصليح الأجهزة'],
+  'Coiffeur à domicile':['coiffeur','coiffure','hjjam','barber','حجام','حلاق'],
+  'Réparateur téléphones':['telephone','portable','smartphone','gsm','تيليفون','بورطابل'],
+  'Chauffagiste':['chauffage','chaudiere','تدفئة'],
+  'Technicien solaire / Photovoltaïque':['solaire','panneau solaire','photovoltaique','طاقة شمسية','بانو'],
+  'Cuisinier à domicile':['cuisinier','cuisine','tabbakh','طباخ','طباخة'],
+};
+
+const SMART = (() => {
+  const AR_MARKS = /[\u064B-\u065F\u0670\u0640]/g;
+  function norm(s) {
+    return String(s == null ? '' : s).toLowerCase()
+      .replace(/œ/g, 'oe').replace(/æ/g, 'ae')
+      .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+      .replace(AR_MARKS, '')
+      .replace(/[أإآٱ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي')
+      .replace(/ؤ/g, 'و').replace(/ئ/g, 'ي').replace(/ڤ/g, 'ف').replace(/[ڭگ]/g, 'ك')
+      .replace(/[^a-z0-9\u0621-\u064a]+/g, ' ').trim();
+  }
+  // Variante arabe sans article « ال »
+  const noAl = s => s.split(' ').map(w => (w.length > 3 && w.startsWith('ال')) ? w.slice(2) : w).join(' ');
+  // Squelette de consonnes : « mknas » = « meknes » = « miknas »
+  function cons(s) {
+    let x = s.replace(/ /g, '');
+    if (/[\u0621-\u064a]/.test(x)) return x.replace(/[اويه]/g, '').replace(/(.)\1+/g, '$1');
+    return x.replace(/ch|sh/g, 'x').replace(/ph/g, 'f').replace(/kh/g, 'k').replace(/gh/g, 'g').replace(/dj/g, 'j')
+      .replace(/[qc]/g, 'k').replace(/z/g, 's').replace(/[aeiouyhw]/g, '').replace(/(.)\1+/g, '$1');
+  }
+  // Distance d'édition (avec inversion de deux lettres)
+  function dist(a, b) {
+    const m = a.length, n = b.length;
+    if (Math.abs(m - n) > 3) return 99;
+    const d = Array.from({ length: m + 1 }, (_, i) => { const r = new Array(n + 1); r[0] = i; return r; });
+    for (let j = 0; j <= n; j++) d[0][j] = j;
+    for (let i = 1; i <= m; i++) for (let j = 1; j <= n; j++) {
+      const c = a[i - 1] === b[j - 1] ? 0 : 1;
+      d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + c);
+      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) d[i][j] = Math.min(d[i][j], d[i - 2][j - 2] + 1);
+    }
+    return d[m][n];
+  }
+  // Score de ressemblance entre une saisie (normalisée) et un nom (normalisé)
+  function score(q, k) {
+    if (!q || !k) return 0;
+    if (k === q) return 100;
+    const qs = q.replace(/ /g, ''), ks = k.replace(/ /g, '');
+    if (qs === ks) return 96;
+    if (k.startsWith(q)) return 92;
+    if (k.split(' ').some(w => w.startsWith(q))) return 85;
+    if (q.length >= 3 && k.includes(q)) return 76;
+    const tol = qs.length <= 3 ? 0 : qs.length <= 5 ? 1 : qs.length <= 8 ? 2 : 3;
+    if (tol) {
+      const d1 = dist(qs, ks);
+      if (d1 <= tol) return 72 - d1 * 4;
+      if (qs.length >= 4 && ks.length > qs.length) {
+        const d2 = Math.min(dist(qs, ks.slice(0, qs.length)), dist(qs, ks.slice(0, qs.length + 1)));
+        if (d2 <= tol) return 64 - d2 * 4;
+      }
+    }
+    const cq = cons(q), ck = cons(k);
+    if (cq.length >= 3 && cq === ck) return 70;
+    if (cq.length >= 4 && ck.startsWith(cq)) return 60;
+    return 0;
+  }
+  function keysOf(item) {
+    if (item._keys) return item._keys;
+    const set = new Set();
+    [item.fr, item.ar, ...(item.aliases || [])].forEach(v => {
+      const n = norm(v); if (n) { set.add(n); const n2 = noAl(n); if (n2 !== n) set.add(n2); }
+    });
+    item._keys = [...set];
+    item._catKey = item.cat ? norm(item.cat) : '';
+    return item._keys;
+  }
+  function itemScore(q, item) {
+    let best = 0;
+    for (const k of keysOf(item)) { const s = score(q, k); if (s > best) best = s; if (best === 100) break; }
+    if (item._catKey && best < 50) {
+      const sc = Math.max(...item._catKey.split(' ').filter(w => w.length > 3).map(w => score(q, w)), 0);
+      if (sc >= 60) best = Math.max(best, 50);
+    }
+    return best;
+  }
+  let _cache = { ville: null, metier: null, ver: '' };
+  function items(type) {
+    const adm = (typeof loadAdminDB === 'function') ? loadAdminDB() : { extraVilles: [], extraMetiers: [] };
+    const ver = JSON.stringify([adm.extraVilles.length, adm.extraMetiers.length]);
+    if (_cache[type] && _cache.ver === ver) return _cache[type];
+    if (_cache.ver !== ver) _cache = { ville: null, metier: null, ver };
+    let list;
+    if (type === 'ville') {
+      const raw = [...VILLES_MAROC.map(v => ({ fr: v, ar: AR_VILLES[v] || AR_VILLES_EXTRA[v] || '' })),
+                   ...adm.extraVilles.map(v => ({ fr: v.fr, ar: v.ar || '' }))];
+      // Fusion des doublons (« Tetouan » / « Tétouan », « Al Jadida » / « El Jadida »…)
+      list = [];
+      for (const it of raw) {
+        const n = norm(it.fr);
+        const dup = list.find(x => norm(x.fr) === n || (CITY_ALIASES[x.fr] || []).some(a => norm(a) === n)
+                                  || (CITY_ALIASES[it.fr] || []).some(a => norm(a) === norm(x.fr)));
+        if (dup) {
+          // nom principal : celui qui a des alias connus, sinon la forme accentuée
+          const pref = name => CITY_ALIASES[name] ? 2 : (/[^\x00-\x7F]/.test(name) ? 1 : 0);
+          if (pref(it.fr) > pref(dup.fr)) {
+            dup.aliases.push(dup.fr, ...(CITY_ALIASES[it.fr] || []));
+            dup.fr = it.fr;
+            if (it.ar) dup.ar = it.ar;
+          } else dup.aliases.push(it.fr);
+          if (!dup.ar && it.ar) dup.ar = it.ar;
+          continue;
+        }
+        list.push({ ...it, aliases: [...(CITY_ALIASES[it.fr] || [])] });
+      }
+    } else {
+      list = [
+        ...Object.entries(METIERS_MAP).flatMap(([cat, ms]) => ms.map(m => ({ fr: m, ar: AR_METIERS[m] || '', cat }))),
+        ...adm.extraMetiers.map(m => ({ fr: m.fr, ar: m.ar || '', cat: m.cat || '' })),
+      ].map(it => ({ ...it, aliases: [...(METIER_ALIASES[it.fr] || [])] }));
+    }
+    _cache[type] = list;
+    return list;
+  }
+  // Suggestions triées pour une saisie
+  function search(type, text, limit) {
+    const q = norm(text);
+    const list = items(type);
+    if (!q) return list.slice(0, limit || 8);
+    return list.map((it, i) => ({ it, s: itemScore(q, it), i }))
+      .filter(x => x.s >= 50)
+      .sort((a, b) => b.s - a.s || a.i - b.i)
+      .slice(0, limit || 12).map(x => x.it);
+  }
+  // Nom officiel le plus probable pour une saisie (ou null)
+  const _resolved = {};
+  function resolve(type, text, min) {
+    const q = norm(text);
+    if (!q) return null;
+    const key = type + '|' + q;
+    let r = _resolved[key];
+    if (r === undefined) {
+      let best = null, bs = 0;
+      for (const it of items(type)) { const s = itemScore(q, it); if (s > bs) { bs = s; best = it; } }
+      r = _resolved[key] = { it: best, s: bs };
+    }
+    return r.s >= (min || 60) ? r.it : null;
+  }
+  // La valeur saisie correspond-elle au texte d'un artisan ?
+  function matches(type, query, value) {
+    if (!query) return true;
+    if (!value) return false;
+    const rq = resolve(type, query), rv = resolve(type, value);
+    if (rq && rv && rq.fr === rv.fr) return true;
+    if (rq && norm(value).includes(norm(rq.fr))) return true;
+    if (rv && itemScore(norm(query), rv) >= 64) return true;
+    return score(norm(query), norm(value)) >= 64;
+  }
+  return { norm, score, search, resolve, matches, items, dist };
+})();
+
+// Nom à afficher selon la langue
+function displayName(type, value) {
+  if (!value) return value;
+  if (typeof currentLang === 'undefined' || currentLang !== 'ar') {
+    const r = SMART.resolve(type, value, 90);
+    return r ? r.fr : value;
+  }
+  const r = SMART.resolve(type, value, 90);
+  return (r && r.ar) || value;
+}
+
+// ═══════════════════════════════════════
+//  LANGUE : FRANÇAIS / ARABE (droite à gauche)
+//  Les textes français servent de clés : AR['Se connecter'] = 'تسجيل الدخول'
+// ═══════════════════════════════════════
+let currentLang = (() => { try { return localStorage.getItem('m3alam_lang') === 'ar' ? 'ar' : 'fr'; } catch (_) { return 'fr'; } })();
+const SPLIT_RE = /^([^\p{L}\p{N}]*)([\s\S]*?)([\s:.,;!?…→«»"')(]*)$/u;
+function trCore(s) {
+  if (!s) return null;
+  if (AR[s] != null) return AR[s];
+  for (const [re, fn] of AR_RULES) { const m = s.match(re); if (m) return fn(m); }
+  const m = s.match(SPLIT_RE);
+  if (m && m[2]) {
+    const core = m[2];
+    const t = AR[core] != null ? AR[core] : (AR_METIERS[core] || AR_VILLES[core] || AR_VILLES_EXTRA[core]);
+    if (t) return m[1] + t + m[3].replace(/→/g, '←');
+  }
+  return null;
+}
+function tr(s) {
+  if (currentLang !== 'ar' || s == null) return s;
+  const str = String(s), t = str.trim();
+  const r = trCore(t);
+  return r == null ? str : str.replace(t, r);
+}
+const TR_SKIP = '#page-admin, script, style, textarea, [data-no-tr], .ac-ar, .q-desc, .q-reply, .detail-bio, .rc-text';
+function trTextNode(n) {
+  const p = n.parentElement;
+  if (!p || p.closest(TR_SKIP)) return;
+  if (n.__fr === undefined) n.__fr = n.nodeValue;
+  const src = n.__fr;
+  const v = currentLang === 'ar' ? tr(src) : src;
+  if (n.nodeValue !== v) n.nodeValue = v;
+}
+function trElementAttrs(el) {
+  if (el.closest(TR_SKIP.replace(', textarea', ''))) return;
+  ['placeholder', 'title'].forEach(attr => {
+    if (!el.hasAttribute(attr)) return;
+    const key = '__fr_' + attr;
+    if (el[key] === undefined) el[key] = el.getAttribute(attr);
+    const v = currentLang === 'ar' ? tr(el[key]) : el[key];
+    if (el.getAttribute(attr) !== v) el.setAttribute(attr, v);
+  });
+}
+function translateTree(root) {
+  if (!root) return;
+  if (root.nodeType === 3) { trTextNode(root); return; }
+  if (root.nodeType !== 1) return;
+  const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  let n; while ((n = w.nextNode())) { if (n.nodeValue.trim()) trTextNode(n); }
+  if (root.matches && root.matches('[placeholder],[title]')) trElementAttrs(root);
+  root.querySelectorAll && root.querySelectorAll('[placeholder],[title]').forEach(trElementAttrs);
+}
+const _trObserver = new MutationObserver(muts => {
+  if (currentLang !== 'ar') return;
+  muts.forEach(m => m.addedNodes.forEach(translateTree));
+});
+function applyLang() {
+  const ar = currentLang === 'ar';
+  document.documentElement.lang = ar ? 'ar' : 'fr';
+  document.documentElement.dir = ar ? 'rtl' : 'ltr';
+  document.querySelectorAll('[data-lang-btn]').forEach(b => { b.textContent = ar ? 'Français' : 'عربي'; });
+  translateTree(document.body);
+  document.querySelectorAll('[data-lang-btn]').forEach(b => { b.textContent = ar ? 'Français' : 'عربي'; });
+}
+function setLang(l) {
+  currentLang = l === 'ar' ? 'ar' : 'fr';
+  try { localStorage.setItem('m3alam_lang', currentLang); } catch (_) {}
+  applyLang();
+  // Contenus dynamiques recalculés dans la langue choisie
+  startRotator();
+  renderLandingCats();
+  renderLandingFeatured();
+  showLandingStats();
+  if (document.getElementById('page-user').classList.contains('active')) sortAndRender();
+  if (currentDetailArtisan && document.getElementById('detail-modal').classList.contains('open')) openDetail(currentDetailArtisan.id, true);
+  ['home-metier', 'home-city', 'search-metier', 'search-city', 'pf-metier', 'pf-city', 'reg-city', 'q-city'].forEach(id => {
+    const h = document.getElementById(id), i = document.getElementById(id + '-input');
+    if (h && i && h.value) i.value = displayName(AC_CONFIG[id].type, h.value);
+  });
+  if (currentUser && currentUser.role === 'artisan') {
+    document.getElementById('profile-display-metier').textContent = displayName('metier', currentUser.metier) || tr('Métier non renseigné');
+    document.getElementById('profile-display-city').textContent = displayName('ville', currentUser.city) || '';
+    if (document.getElementById('section-quotes').classList.contains('active')) renderArtisanQuotes();
+  }
+  updateNavs();
+}
+function toggleLang() { setLang(currentLang === 'ar' ? 'fr' : 'ar'); }
+
+const AR = {
+  // ── Navigation & accueil
+  'Se connecter':'تسجيل الدخول', 'Devenir M3alam':'كن معلّماً', 'Inscription gratuite':'تسجيل مجاني',
+  'Les artisans du Maroc, près de chez vous':'حرفيو المغرب، بالقرب منك',
+  'Trouvez votre':'ابحث عن', 'plombier':'سباك', 'en quelques secondes':'في ثوانٍ معدودة',
+  'Comparez les artisans de votre ville, découvrez leurs réalisations et leurs avis, puis demandez un devis gratuit':'قارن بين حرفيي مدينتك، اطّلع على أعمالهم وتقييماتهم، ثم اطلب عرض سعر مجاني',
+  'Métier':'المهنة', 'Ville':'المدينة', 'Rechercher':'بحث', 'Populaire':'الأكثر طلباً',
+  'Plombier':'سباك', 'Électricien':'كهربائي', 'Peintre':'صباغ', 'Climatisation':'التكييف', 'Menuisier':'نجار', 'Maçon':'بناء',
+  'Recherche intelligente : tapez même avec une faute ou en arabe — « mekness », « سباك », « casa':'بحث ذكي: اكتب حتى مع خطأ إملائي أو بالفرنسية — « mekness »، « سباك »، « casa',
+  'Artisans inscrits':'حرفي مسجّل', 'Villes couvertes':'مدينة', 'Avis clients':'آراء الزبناء', 'Note moyenne ★':'متوسط التقييم ★',
+  'Catégories':'الفئات', 'Explorez par métier':'تصفّح حسب المهنة', 'Simple et gratuit':'بسيط ومجاني', 'Comment ça marche':'كيف يعمل',
+  'Cherchez':'ابحث', 'Indiquez le métier et votre ville, même approximativement':'اكتب المهنة ومدينتك، ولو بشكل تقريبي',
+  'Comparez':'قارن', 'Photos de réalisations, avis clients, tarifs et badge « vérifié':'صور الأعمال، آراء الزبناء، الأسعار وشارة « موثّق',
+  'Demandez un devis':'اطلب عرض سعر', "Décrivez votre besoin : l'artisan vous répond et vous rappelle":'صِف حاجتك: يردّ عليك الحرفي ويتصل بك',
+  'Les mieux notés':'الأعلى تقييماً', 'Artisans à la une':'حرفيون مميّزون', 'Voir tous les artisans':'عرض جميع الحرفيين',
+  'Vous êtes artisan':'هل أنت حرفي', 'Recevez de nouveaux clients chaque semaine':'احصل على زبناء جدد كل أسبوع',
+  'Inscription et profil 100 % gratuits':'التسجيل والملف الشخصي مجانيان 100%', 'Montrez vos plus belles réalisations':'اعرض أجمل أعمالك',
+  'Recevez des demandes de devis de votre ville':'استقبل طلبات عروض الأسعار من مدينتك', 'Obtenez le badge « Artisan vérifié':'احصل على شارة « حرفي موثّق',
+  'Créer mon profil gratuit':'أنشئ ملفي مجاناً', 'Nouvelle demande':'طلب جديد', "Fuite sous l'évier · Meknès":'تسرب تحت المغسلة · مكناس', "À l'instant":'الآن',
+  'Offre spéciale':'عرض خاص', 'Internet':'إنترنت', 'illimité':'غير محدود', 'dès 99 DH/mois':'ابتداءً من 99 درهم/شهر',
+  'Forfait 4G+ · Sans engagement · Partout au Maroc':'باقة 4G+ · بدون التزام · في كل المغرب', "Je m'abonne":'اشترك',
+  'Trouver un artisan':'ابحث عن حرفي', 'M3alam — La plateforme des artisans du Maroc':'M3alam — منصة حرفيي المغرب',
+  'Bientôt disponible':'قريباً', 'artisans':'حرفيين', 'artisan':'حرفي',
+  // ── Catégories
+  'Bâtiment & Travaux':'البناء والأشغال', 'Électricité & Énergie':'الكهرباء والطاقة', 'Plomberie & Sanitaire':'الترصيص والصحي',
+  'Finitions & Décoration':'التشطيب والديكور', 'Climatisation & Froid':'التكييف والتبريد', 'Sécurité & Serrurerie':'الأمن والأقفال',
+  'Espaces verts & Extérieurs':'المساحات الخضراء', 'Couverture & Toiture':'الأسقف', 'Entretien & Nettoyage':'الصيانة والتنظيف',
+  'Transport & Déménagement':'النقل والرحيل', 'Informatique & Tech':'المعلوميات والتقنية', 'Cuisine & Alimentation':'الطبخ والتغذية',
+  'Mode & Couture':'الخياطة والموضة', 'Auto & Moto':'السيارات والدراجات', 'Santé & Bien-être':'الصحة والعناية', 'Ingénierie & Architecture':'الهندسة والعمارة',
+  // ── Connexion / inscription
+  'Plateforme des artisans qualifiés':'منصة الحرفيين المؤهلين', "S'inscrire":'إنشاء حساب', 'Adresse email':'البريد الإلكتروني', 'Mot de passe':'كلمة المرور',
+  'Mot de passe oublié':'نسيت كلمة المرور', 'ou':'أو', 'Pas encore de compte':'ليس لديك حساب', "S'inscrire gratuitement":'سجّل مجاناً',
+  'Vous êtes':'أنت', 'Particulier':'زبون', 'Je cherche un artisan':'أبحث عن حرفي', 'Artisan':'حرفي', 'Je propose mes services':'أقدّم خدماتي',
+  'Prénom':'الاسم', 'Nom':'النسب', 'Téléphone':'الهاتف', 'Créer mon compte':'إنشاء حسابي',
+  'votre@email.com':'votre@email.com', 'Minimum 8 caractères':'8 أحرف على الأقل', 'Tapez votre ville':'اكتب مدينتك', 'Tapez votre métier':'اكتب مهنتك',
+  // ── Tableau de bord artisan
+  'Artisan professionnel':'حرفي محترف', 'Tableau de bord':'لوحة التحكم', 'Mon profil':'ملفي', 'Mes photos':'صوري',
+  'Demandes de devis':'طلبات عروض الأسعار', 'Déconnexion':'تسجيل الخروج', 'Bienvenue ! Voici un aperçu de votre activité':'مرحباً! إليك نظرة على نشاطك',
+  'Vues du profil':'مشاهدات الملف', 'Note moyenne':'متوسط التقييم', 'Avis reçus':'الآراء المستلمة', 'Complétez votre profil':'أكمل ملفك',
+  'Un profil complet attire 3x plus de clients':'الملف الكامل يجذب زبناء أكثر بـ 3 مرات', 'Photo de profil':'صورة الملف',
+  'Informations de base (nom, métier, ville':'المعلومات الأساسية (الاسم، المهنة، المدينة', 'Description détaillée':'وصف مفصّل',
+  'Compléter mon profil':'إكمال ملفي', 'Ces informations seront visibles par les clients':'ستكون هذه المعلومات مرئية للزبناء',
+  'Note':'التقييم', 'Informations personnelles':'المعلومات الشخصية', 'Email':'البريد الإلكتروني', 'Activité professionnelle':'النشاط المهني',
+  'Métier principal':'المهنة الرئيسية', "Années d'expérience":'سنوات الخبرة', "Moins d'1 an":'أقل من سنة', '1-3 ans':'1-3 سنوات', '3-5 ans':'3-5 سنوات',
+  '5-10 ans':'5-10 سنوات', 'Plus de 10 ans':'أكثر من 10 سنوات', 'Tarif horaire (DH':'السعر بالساعة (درهم', 'Description / Bio':'الوصف / نبذة',
+  'Réseaux sociaux':'الشبكات الاجتماعية', 'Compétences':'المهارات', 'Enregistrer mon profil':'حفظ ملفي', 'Mes réalisations':'أعمالي',
+  'Ajoutez des photos de vos travaux pour attirer plus de clients (max 8 photos':'أضف صور أعمالك لجذب المزيد من الزبناء (8 صور كحد أقصى',
+  'Les clients qui souhaitent faire appel à vous':'الزبناء الذين يرغبون في خدماتك', 'Ce que vos clients pensent de vous':'رأي زبنائك فيك',
+  'Email de connexion (non modifiable ici':'بريد تسجيل الدخول (لا يمكن تعديله هنا', 'ex: 150':'مثال: 150',
+  'Décrivez votre expérience, vos spécialités, vos certifications':'صِف خبرتك وتخصصاتك وشهاداتك', 'Métier non renseigné':'المهنة غير محددة',
+  'Ajouter une photo':'إضافة صورة', 'Aucun avis pour l\'instant':'لا توجد آراء حالياً', 'Vos premiers clients laisseront leurs avis ici':'سيترك زبناؤك الأوائل آراءهم هنا',
+  // ── Recherche & cartes
+  'Mes demandes':'طلباتي', "L'artisan qualifié dont vous avez besoin, près de chez vous":'الحرفي المؤهل الذي تحتاجه، بالقرب منك',
+  'Filtrer':'تصفية', 'Tous':'الكل', 'Mieux notés':'الأعلى تقييماً', 'Disponibles':'المتاحون', 'Moins chers':'الأقل سعراً', 'Vérifiés':'الموثّقون',
+  'Expérimentés':'ذوو الخبرة', 'artisans trouvés':'حرفي', 'Prix croissant':'السعر تصاعدياً', 'Prix décroissant':'السعر تنازلياً', 'Plus expérimentés':'الأكثر خبرة',
+  'Plombier, سباك, électricien':'سباك، plombier، كهربائي', 'Meknès, مكناس, casa':'مكناس، Meknès، كازا', 'Effacer':'مسح',
+  'ex: Plombier, Électricien':'مثال: سباك، كهربائي', 'ex: Casablanca, Rabat':'مثال: الدار البيضاء، الرباط',
+  'Aucun résultat':'لا توجد نتائج', 'Nouveau':'جديد', 'Vérifié':'موثّق', 'En attente':'قيد المراجعة', 'Métier non défini':'مهنة غير محددة',
+  'Disponible':'متاح', 'Occupé':'مشغول', 'DH':'درهم', 'heure':'ساعة', '/heure':'/ساعة', 'Contacter':'تواصل', 'Sur devis':'حسب العرض', 'avis':'رأي',
+  'Aucun artisan trouvé':'لم يتم العثور على أي حرفي', 'Modifiez vos critères de recherche':'غيّر معايير البحث', 'Catégorie':'الفئة', 'Recherche':'البحث', 'Résultats pour':'نتائج البحث عن',
+  'Bonjour':'مرحباً',
+  // ── Fiche artisan
+  'Demander un devis gratuit':'اطلب عرض سعر مجاني', 'Appeler':'اتصال', 'Votre demande de devis':'طلب عرض السعر', 'Décrivez votre besoin *':'صِف حاجتك *',
+  'Téléphone *':'الهاتف *', 'Date souhaitée':'التاريخ المرغوب', 'Envoyer la demande':'إرسال الطلب', 'Annuler':'إلغاء',
+  "Ex : fuite sous l'évier de la cuisine, à réparer cette semaine":'مثال: تسرب تحت مغسلة المطبخ، يجب إصلاحه هذا الأسبوع',
+  'Votre ville':'مدينتك', 'Ex : samedi matin, dès que possible':'مثال: صباح السبت، في أقرب وقت',
+  'À propos':'نبذة', 'Spécialités':'التخصصات', 'Informations':'معلومات', 'Réalisations':'الأعمال', 'Laisser un avis':'اترك رأيك', 'Envoyer mon avis':'إرسال رأيي',
+  'Partagez votre expérience avec cet artisan':'شارك تجربتك مع هذا الحرفي', 'Aucune description renseignée':'لا يوجد وصف',
+  'Expérience':'الخبرة', 'Tarif':'السعر', 'Statut':'الحالة', 'Vérification':'التوثيق', 'DH/h':'درهم/ساعة',
+  'Actuellement occupé':'مشغول حالياً', 'Artisan vérifié':'حرفي موثّق', 'Soyez le premier à laisser un avis':'كن أول من يترك رأياً',
+  // ── Devis
+  'Mes demandes de devis':'طلبات عروض الأسعار', 'Suivez les réponses des artisans':'تابع ردود الحرفيين',
+  'Nouvelle':'جديد', "Vue par l'artisan":'اطّلع عليه الحرفي', 'Acceptée':'مقبول', 'Refusée':'مرفوض', 'Terminée':'منتهٍ', 'Annulée':'ملغى',
+  "Aucune demande pour l'instant":'لا توجد طلبات حالياً', "Ouvrez la fiche d'un artisan et cliquez sur « Demander un devis gratuit":'افتح صفحة حرفي واضغط على « اطلب عرض سعر مجاني',
+  'Annuler la demande':'إلغاء الطلب', 'Annuler cette demande':'إلغاء هذا الطلب', 'Client':'زبون',
+  'Complétez votre profil et ajoutez des photos pour recevoir plus de demandes':'أكمل ملفك وأضف صوراً لتستقبل طلبات أكثر',
+  'Votre réponse au client (prix, disponibilité':'ردّك على الزبون (السعر، التوفر', 'Envoyer':'إرسال', 'Accepter':'قبول', 'Refuser':'رفض', 'Terminé':'منتهٍ',
+  // ── Messages
+  'Erreur de sauvegarde':'خطأ في الحفظ', 'Impossible de publier cet avis':'تعذّر نشر هذا الرأي', 'Upload en cours':'جارٍ الرفع', 'Erreur upload':'خطأ في الرفع',
+  'Upload avatar':'جارٍ رفع الصورة', 'Erreur avatar':'خطأ في الصورة', 'Remplissez tous les champs':'املأ جميع الحقول', 'Connexion':'جارٍ تسجيل الدخول',
+  "Confirmez d'abord votre email (lien reçu par email":'أكّد بريدك الإلكتروني أولاً (الرابط المرسل إليك',
+  'Email ou mot de passe incorrect':'البريد الإلكتروني أو كلمة المرور غير صحيحة',
+  'Compte sécurisé ! Confirmez votre email puis reconnectez-vous':'تم تأمين الحساب! أكّد بريدك الإلكتروني ثم سجّل الدخول من جديد',
+  'Profil introuvable, contactez le support':'الملف غير موجود، تواصل مع الدعم', 'Erreur de création du profil':'خطأ في إنشاء الملف',
+  'Mot de passe trop court (8 min':'كلمة المرور قصيرة جداً (8 أحرف على الأقل', 'Inscription en cours':'جارٍ التسجيل',
+  'Inscription réussie ! Cliquez sur le lien reçu par email puis connectez-vous':'تم التسجيل بنجاح! اضغط على الرابط المرسل إلى بريدك ثم سجّل الدخول',
+  "Entrez d'abord votre adresse email":'أدخل بريدك الإلكتروني أولاً',
+  'Si un compte existe, un lien de réinitialisation a été envoyé':'إذا كان الحساب موجوداً، فقد أُرسل رابط إعادة التعيين',
+  'Mot de passe trop court, utilisez « Mot de passe oublié » à nouveau':'كلمة المرور قصيرة جداً، استعمل « نسيت كلمة المرور » مرة أخرى',
+  'Remplissez les champs obligatoires':'املأ الحقول الإلزامية', 'Sauvegarde':'جارٍ الحفظ', 'Profil enregistré avec succès':'تم حفظ الملف بنجاح',
+  'Image trop grande (max 5 MB':'الصورة كبيرة جداً (5 ميغابايت كحد أقصى', 'Sauvegarde photo':'جارٍ حفظ الصورة', 'Photo sauvegardée':'تم حفظ الصورة',
+  'Photo supprimée':'تم حذف الصورة', 'Sauvegarde avatar':'جارٍ حفظ الصورة', 'Photo de profil sauvegardée':'تم حفظ صورة الملف',
+  'Chargement des artisans':'جارٍ تحميل الحرفيين', 'Connectez-vous pour laisser un avis':'سجّل الدخول لترك رأي', 'Sélectionnez une note':'اختر تقييماً',
+  'Écrivez votre avis':'اكتب رأيك', 'Publication':'جارٍ النشر', 'Avis publié avec succès':'تم نشر الرأي بنجاح', 'Erreur':'خطأ',
+  'Connectez-vous pour demander un devis':'سجّل الدخول لطلب عرض سعر',
+  'Les demandes de devis sont réservées aux comptes clients':'طلبات عروض الأسعار مخصصة لحسابات الزبناء',
+  'Décrivez votre besoin (10 caractères minimum':'صِف حاجتك (10 أحرف على الأقل', 'Indiquez un numéro de téléphone':'أدخل رقم الهاتف',
+  'Envoi de la demande':'جارٍ إرسال الطلب', "Demande envoyée ! L'artisan va vous recontacter":'تم إرسال الطلب! سيتصل بك الحرفي',
+  "Impossible d'envoyer la demande":'تعذّر إرسال الطلب', 'Trop de demandes, réessayez plus tard':'طلبات كثيرة، أعد المحاولة لاحقاً',
+  'Chargement':'جارٍ التحميل', 'Demande annulée':'تم إلغاء الطلب', 'Demande mise à jour':'تم تحديث الطلب', 'Écrivez une réponse':'اكتب ردّاً',
+  'Réponse envoyée au client':'تم إرسال الردّ إلى الزبون', 'Erreur connexion base de données':'خطأ في الاتصال بقاعدة البيانات',
+  'Impossible de contacter la base de données':'تعذّر الاتصال بقاعدة البيانات', 'Cet email est déjà utilisé':'هذا البريد مستعمل مسبقاً',
+  'Mot de passe trop faible':'كلمة المرور ضعيفة', 'Adresse email invalide':'بريد إلكتروني غير صالح', 'Trop de tentatives, réessayez plus tard':'محاولات كثيرة، أعد المحاولة لاحقاً',
+  'Mot de passe modifié':'تم تغيير كلمة المرور', 'Choisissez un nouveau mot de passe (8 caractères minimum':'اختر كلمة مرور جديدة (8 أحرف على الأقل',
+};
+// Textes avec un nombre variable
+const AR_RULES = [
+  [/^Photos de réalisations \((\d+)\/8\)$/, m => `صور الأعمال (${m[1]}/8)`],
+];
+
+
+// ═══════════════════════════════════════
 //  DONNÉES ADMIN (localStorage)
 // ═══════════════════════════════════════
 const DEFAULT_TEXTES = {
@@ -3208,26 +3949,16 @@ function renderPubsInApp() {
 
 // ── Suivi visiteurs ────────────────────
 function trackVisit() {
-  const today = new Date().toISOString().slice(0,10);
-  const visits = JSON.parse(localStorage.getItem('m3alam_visits') || '{}');
-  // Compteur journalier
-  visits[today] = (visits[today] || 0) + 1;
-  localStorage.setItem('m3alam_visits', JSON.stringify(visits));
-
-  // Visiteurs uniques (par session)
-  if (!sessionStorage.getItem('m3alam_visit_counted')) {
-    sessionStorage.setItem('m3alam_visit_counted', '1');
-    const total = parseInt(localStorage.getItem('m3alam_total_visits') || '0') + 1;
-    localStorage.setItem('m3alam_total_visits', String(total));
-  }
+  let isNew = false;
+  try { isNew = !sessionStorage.getItem('m3alam_visit_counted'); sessionStorage.setItem('m3alam_visit_counted', '1'); } catch (_) {}
+  supa.rpc('track_visit', { p_new_visitor: isNew });
 }
 
-function adminResetVisits() {
+async function adminResetVisits() {
   if (!confirm('Réinitialiser tout l\'historique des visites ?')) return;
-  localStorage.removeItem('m3alam_visits');
-  localStorage.removeItem('m3alam_total_visits');
+  const { error } = await supa.from('site_visits').delete().gte('day', '2000-01-01');
   renderAdmStats();
-  showToast('🗑️ Historique réinitialisé');
+  showToast(error ? '⚠️ Erreur' : '🗑️ Historique réinitialisé');
 }
 
 // ── Rendu des stats ────────────────────
@@ -3239,8 +3970,9 @@ async function renderAdmStats() {
   const { data: usersRows } = await supa.from('users').select('id');
   const users    = usersRows || [];
   const reviews  = DB.reviews || [];
-  const totalVisits = parseInt(localStorage.getItem('m3alam_total_visits') || '0');
-  const visits    = JSON.parse(localStorage.getItem('m3alam_visits') || '{}');
+  const { data: visitRows } = await supa.from('site_visits').select('*');
+  const visits = {}; let totalVisits = 0;
+  (visitRows || []).forEach(v => { visits[v.day] = +v.visits || 0; totalVisits += +v.visitors || 0; });
   const today     = new Date().toISOString().slice(0,10);
   const todayVisits = visits[today] || 0;
 
@@ -3550,28 +4282,23 @@ const AC_CONFIG = {
   'search-city':   { type:'ville',   placeholder:'Toutes les villes...' },
   'pf-metier':     { type:'metier',  placeholder:'Tapez votre métier...' },
   'search-metier': { type:'metier',  placeholder:'Tous les métiers...' },
+  'home-metier':   { type:'metier',  placeholder:'' },
+  'home-city':     { type:'ville',   placeholder:'' },
+  'q-city':        { type:'ville',   placeholder:'' },
 };
 
-// Construit la liste plate [{fr, ar}] pour chaque type
-function acGetItems(type) {
-  const adm = loadAdminDB();
-  if (type === 'ville') {
-    const base = VILLES_MAROC.map(v => ({ fr:v, ar: AR_VILLES[v]||'' }));
-    const extra = adm.extraVilles.map(v => ({ fr:v.fr, ar:v.ar||'' }));
-    return [...base, ...extra];
-  } else {
-    const base = Object.values(METIERS_MAP).flat().map(m => ({ fr:m, ar: AR_METIERS[m]||'' }));
-    const extra = adm.extraMetiers.map(m => ({ fr:m.fr, ar:m.ar||'' }));
-    return [...base, ...extra];
-  }
-}
+// Construit la liste [{fr, ar, cat}] pour chaque type (doublons fusionnés)
+function acGetItems(type) { return SMART.items(type); }
 
-// Highligh la partie correspondante
+// Surligne la partie correspondante (sans tenir compte des accents)
 function acHighlight(text, query) {
-  if (!query) return text;
-  const idx = text.toLowerCase().indexOf(query.toLowerCase());
-  if (idx === -1) return text;
-  return text.slice(0,idx) + '<mark>' + text.slice(idx, idx+query.length) + '</mark>' + text.slice(idx+query.length);
+  const t = String(text || '');
+  if (!query) return esc(t);
+  const q = SMART.norm(query);
+  const base = t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  const idx = q ? base.indexOf(q) : -1;
+  if (idx === -1 || base.length !== t.length) return esc(t);
+  return esc(t.slice(0, idx)) + '<mark>' + esc(t.slice(idx, idx + q.length)) + '</mark>' + esc(t.slice(idx + q.length));
 }
 
 // Rendre le dropdown
@@ -3590,20 +4317,23 @@ function acRender(id, items, query) {
   drop.style.zIndex = '99999';
 
   if (!items.length) {
-    drop.innerHTML = '<div class="ac-empty">Aucun résultat</div>';
+    drop.innerHTML = '<div class="ac-empty">' + tr('Aucun résultat') + '</div>';
   } else {
-    drop.innerHTML = items.slice(0,12).map(item => {
-      const safe = item.fr.replace(/\\/g,'\\\\').replace(/'/g,"\\'");
-      return '<div class="ac-item" onmousedown="acSelect(\'' + id + '\',\'' + safe + '\')">' +
-        '<span>' + acHighlight(item.fr, query) + '</span>' +
-        (item.ar ? '<span class="ac-ar">' + item.ar + '</span>' : '') +
+    const ar = currentLang === 'ar';
+    drop.innerHTML = items.slice(0,12).map((item, i) => {
+      const main = ar && item.ar ? esc(item.ar) : acHighlight(item.fr, query);
+      const second = ar ? esc(item.fr) : esc(item.ar || '');
+      const cat = item.cat ? '<span class="ac-cat">' + esc(tr(item.cat.replace(/^\S+\s+/, ''))) + '</span>' : '';
+      return '<div class="ac-item' + (i === 0 && query ? ' active' : '') + '" data-value="' + esc(item.fr) + '" onmousedown="acSelect(' + jsArg(id) + ',' + jsArg(item.fr) + ')">' +
+        '<span>' + main + cat + '</span>' +
+        (second ? '<span class="ac-ar"' + (ar ? ' style="direction:ltr"' : '') + '>' + second + '</span>' : '') +
         '</div>';
     }).join('');
   }
   drop.classList.add('open');
 }
 
-// Filtre au fur et à mesure de la saisie
+// Filtre au fur et à mesure de la saisie (tolère fautes, accents, arabe)
 function acFilter(id) {
   const inp = document.getElementById(id+'-input');
   const hidden = document.getElementById(id);
@@ -3611,19 +4341,12 @@ function acFilter(id) {
   const q = inp.value.trim();
   const cfg = AC_CONFIG[id];
   if (!cfg) return;
-
-  if (!q) {
-    if (hidden) hidden.value = '';
-    inp.classList.remove('has-value');
-    acRender(id, acGetItems(cfg.type).slice(0, 8), '');
-    return;
-  }
-
-  const items = acGetItems(cfg.type);
-  const q_low = q.toLowerCase();
-  const starts   = items.filter(item => item.fr.toLowerCase().startsWith(q_low) || (item.ar && item.ar.startsWith(q)));
-  const contains = items.filter(item => !item.fr.toLowerCase().startsWith(q_low) && (item.fr.toLowerCase().includes(q_low) || (item.ar && item.ar.includes(q))));
-  acRender(id, [...starts, ...contains], q);
+  delete inp.dataset.nav;
+  if (hidden) hidden.value = '';
+  inp.classList.remove('has-value');
+  const btn = document.getElementById(id+'-clear');
+  if (btn) btn.classList.toggle('visible', !!q);
+  acRender(id, SMART.search(cfg.type, q, q ? 12 : 8), q);
 }
 
 // Ouvrir au focus — afficher les suggestions populaires
@@ -3647,10 +4370,48 @@ function acClose(id) {
   if (drop) drop.classList.remove('open');
 }
 
-// onblur — délai pour permettre le clic sur un item
+// onblur — délai pour permettre le clic ; corrige la saisie si on est sûr
 function acBlur(id) {
-  setTimeout(() => acClose(id), 180);
+  setTimeout(() => {
+    acClose(id);
+    const inp = document.getElementById(id+'-input'), hidden = document.getElementById(id);
+    const cfg = AC_CONFIG[id];
+    if (!inp || !hidden || hidden.value || !inp.value.trim() || !cfg) return;
+    const r = SMART.resolve(cfg.type, inp.value, 70);
+    if (r) {
+      hidden.value = r.fr;
+      inp.value = displayName(cfg.type, r.fr);
+      inp.classList.add('has-value');
+      if (id === 'pf-metier') renderSkills(r.fr, []);
+    }
+  }, 180);
 }
+
+// Clavier : ↑ ↓ pour choisir, Entrée pour valider
+document.addEventListener('keydown', e => {
+  const t = e.target;
+  if (!t || !t.id || !t.id.endsWith('-input')) return;
+  const id = t.id.slice(0, -6);
+  if (!AC_CONFIG[id]) return;
+  const drop = document.getElementById(id + '-drop');
+  const items = drop ? [...drop.querySelectorAll('.ac-item')] : [];
+  const open = drop && drop.classList.contains('open');
+  let i = items.findIndex(x => x.classList.contains('active'));
+  if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && open && items.length) {
+    e.preventDefault();
+    if (i >= 0) items[i].classList.remove('active');
+    i = e.key === 'ArrowDown' ? (i + 1) % items.length : (i - 1 + items.length) % items.length;
+    items[i].classList.add('active'); items[i].scrollIntoView({ block: 'nearest' });
+    t.dataset.nav = '1';
+  } else if (e.key === 'Enter') {
+    e.preventDefault();
+    // Choix explicite au clavier → on prend la suggestion ; sinon on garde le texte tapé (recherche tolérante)
+    if (open && items.length && i >= 0 && t.dataset.nav === '1') acSelect(id, items[i].dataset.value);
+    else acClose(id);
+    if (id.startsWith('home-')) goSearch();
+    else if (id.startsWith('search-')) searchArtisans();
+  } else if (e.key === 'Escape') acClose(id);
+});
 
 // Vider un champ autocomplete
 function acClear(id) {
@@ -3661,7 +4422,7 @@ function acClear(id) {
   if (hidden) hidden.value = '';
   if (btn) btn.classList.remove('visible');
   acClose(id);
-  if (id === 'search-metier' || id === 'search-city') searchArtisans();
+  if (id === 'search-metier' || id === 'search-city') { currentCategory = ''; searchArtisans(); }
 }
 
 // Sélection d'un item
@@ -3669,20 +4430,26 @@ function acSelect(id, value) {
   const inp = document.getElementById(id+'-input');
   const hidden = document.getElementById(id);
   const btn = document.getElementById(id+'-clear');
-  if (inp) { inp.value = value; inp.classList.add('has-value'); }
+  const cfg = AC_CONFIG[id];
+  if (inp) { inp.value = cfg ? displayName(cfg.type, value) : value; inp.classList.add('has-value'); }
   if (hidden) hidden.value = value;
   if (btn) btn.classList.add('visible');
   acClose(id);
   if (id === 'pf-metier') renderSkills(value, []);
-  if (id === 'search-metier' || id === 'search-city') searchArtisans();
+  if (id === 'search-metier' || id === 'search-city') { currentCategory = ''; searchArtisans(); }
 }
 
 // Pré-remplir un champ depuis le code
 function acSetValue(id, value) {
   const inp = document.getElementById(id+'-input');
   const hidden = document.getElementById(id);
-  if (inp) { inp.value = value; if(value) inp.classList.add('has-value'); }
-  if (hidden) hidden.value = value;
+  const cfg = AC_CONFIG[id];
+  const r = cfg && value ? SMART.resolve(cfg.type, value, 70) : null;
+  const v = r ? r.fr : (value || '');
+  if (inp) { inp.value = cfg ? displayName(cfg.type, v) : v; inp.classList.toggle('has-value', !!v); }
+  if (hidden) hidden.value = v;
+  const btn = document.getElementById(id+'-clear');
+  if (btn) btn.classList.toggle('visible', !!v);
 }
 
 // Supprimer populateSelects pour les selects — on n'en a plus besoin
@@ -3697,10 +4464,364 @@ function populateSelects() {
   }
 }
 
+
+// ═══════════════════════════════════════
+//  PHOTOS (pour les cartes) & CARTES ARTISANS
+// ═══════════════════════════════════════
+DB.photos = {};
+async function loadAllPhotos() {
+  const { data } = await supa.from('photos').select('artisan_id,slot_idx,data_url').order('slot_idx');
+  const map = {};
+  (data || []).forEach(p => { const u = safeImg(p.data_url); if (u) (map[p.artisan_id] = map[p.artisan_id] || []).push(u); });
+  DB.photos = map;
+  return map;
+}
+function artisanStats(id) {
+  const revs = DB.reviews.filter(r => r.artisanId === id);
+  const avg = revs.length ? revs.reduce((s, r) => s + r.rating, 0) / revs.length : 0;
+  return { count: revs.length, avg };
+}
+function cardHTML(a) {
+  const st = artisanStats(a.id);
+  const avg = st.count ? st.avg.toFixed(1) : tr('Nouveau');
+  const stars = st.count ? getStars(st.avg) : '☆☆☆☆☆';
+  const skills = (a.skills || []).slice(0, 3);
+  const photos = DB.photos[a.id] || [];
+  const grad = i => PHOTO_GRADIENTS[((a.id || 'x').charCodeAt(1) + i) % PHOTO_GRADIENTS.length];
+  const ph = i => photos[i]
+    ? `class="card-photo${i === 0 ? ' card-photo-main' : ''} has-img" style="background-image:url('${esc(photos[i])}')"`
+    : `class="card-photo${i === 0 ? ' card-photo-main' : ''}" style="background:${grad(i)}"`;
+  const av = safeImg(a.avatar_url);
+  return `
+    <div class="artisan-card" onclick="openDetail(${jsArg(a.id)})">
+      <div class="card-photos">
+        <div class="card-photos-grid">
+          <div ${ph(0)}></div>
+          <div style="display:grid;grid-template-rows:1fr 1fr">
+            <div ${ph(1)}></div>
+            <div ${ph(2)}></div>
+          </div>
+        </div>
+        <div class="card-badge ${a.verified ? 'verified' : ''}">${a.verified ? tr('🏅 Vérifié') : tr('⏳ En attente')}</div>
+      </div>
+      <div class="card-body">
+        <div class="card-header">
+          <div class="card-avatar${av ? ' has-img' : ''}"${av ? ` style="background-image:url('${esc(av)}')"` : ''}>${esc((a.name || '?')[0])}</div>
+          <div>
+            <div class="card-name">${esc(a.name)}</div>
+            <div class="card-metier">${esc(displayName('metier', a.metier) || tr('Métier non défini'))}</div>
+            <div class="card-loc">📍 ${esc(displayName('ville', a.city) || '—')}</div>
+          </div>
+        </div>
+        <div class="card-rating">
+          <span class="rating-stars">${stars}</span>
+          <span class="rating-val">${avg}</span>
+          <span class="rating-count">(${st.count} ${tr('avis')})</span>
+          ${a.available ? `<span style="margin-inline-start:auto;font-size:0.75rem;color:var(--teal);font-weight:600">${tr('✅ Disponible')}</span>` : `<span style="margin-inline-start:auto;font-size:0.75rem;color:#ccc">${tr('⛔ Occupé')}</span>`}
+        </div>
+        <div class="card-tags">${skills.map(s => `<span class="ctag">${esc(s)}</span>`).join('')}</div>
+        <div class="card-footer">
+          <div class="card-price">${a.rate ? esc(a.rate) + ' ' + tr('DH') : tr('Sur devis')} <span>${tr('/heure')}</span></div>
+          <button class="btn-contact" onclick="event.stopPropagation();openDetail(${jsArg(a.id)})">${tr('Contacter')}</button>
+        </div>
+      </div>
+    </div>`;
+}
+
+// ═══════════════════════════════════════
+//  PAGE D'ACCUEIL DYNAMIQUE
+// ═══════════════════════════════════════
+const ROTATE_WORDS = {
+  fr: ['plombier', 'électricien', 'peintre', 'menuisier', 'maçon', 'climaticien', 'carreleur', 'jardinier'],
+  ar: ['سباك', 'كهربائي', 'صباغ', 'نجار', 'بناء', 'تقني التكييف', 'زلايجي', 'بستاني'],
+};
+let _rotIdx = 0, _rotTimer = null;
+function startRotator() {
+  clearInterval(_rotTimer);
+  const el = document.getElementById('lp-rotator');
+  if (!el) return;
+  const words = () => ROTATE_WORDS[currentLang] || ROTATE_WORDS.fr;
+  el.textContent = words()[_rotIdx % words().length];
+  _rotTimer = setInterval(() => {
+    el.classList.add('out');
+    setTimeout(() => { _rotIdx++; el.textContent = words()[_rotIdx % words().length]; el.classList.remove('out'); }, 350);
+  }, 2400);
+}
+function animateCount(el, target, decimals) {
+  if (!el) return;
+  if (target == null || isNaN(target)) { el.textContent = '—'; return; }
+  const dur = 1400, t0 = performance.now();
+  const fmt = v => decimals ? v.toFixed(decimals) : Math.round(v).toLocaleString(currentLang === 'ar' ? 'ar-MA' : 'fr-FR');
+  const step = t => {
+    const p = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - p, 3);
+    el.textContent = fmt(target * e);
+    if (p < 1) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
+let _landingStats = null;
+async function loadLandingStats() {
+  const { data, error } = await supa.rpc('public_stats');
+  if (!error && data) _landingStats = data;
+  else {
+    // Repli si la fonction n'existe pas encore : calcul à partir des fiches publiques
+    const cities = new Set(DB.artisans.map(a => (SMART.resolve('ville', a.city) || {}).fr || SMART.norm(a.city)).filter(Boolean));
+    const avg = DB.reviews.length ? DB.reviews.reduce((s, r) => s + r.rating, 0) / DB.reviews.length : null;
+    _landingStats = { artisans: DB.artisans.length, cities: cities.size, reviews: DB.reviews.length, rating: avg };
+  }
+  showLandingStats();
+}
+function showLandingStats() {
+  const s = _landingStats; if (!s) return;
+  animateCount(document.getElementById('stat-artisans'), +s.artisans || 0);
+  // Villes comptées après correction des orthographes (« meknes » = « Meknès »)
+  const cities = DB.artisans.length
+    ? new Set(DB.artisans.map(a => (SMART.resolve('ville', a.city) || {}).fr || SMART.norm(a.city)).filter(Boolean)).size
+    : (+s.cities || 0);
+  animateCount(document.getElementById('stat-cities'), cities);
+  animateCount(document.getElementById('stat-reviews'), +s.reviews || 0);
+  animateCount(document.getElementById('stat-rating'), s.rating == null ? null : +s.rating, 1);
+}
+function renderLandingCats() {
+  const el = document.getElementById('lp-cats'); if (!el) return;
+  const counts = {};
+  DB.artisans.forEach(a => { const r = SMART.resolve('metier', a.metier); if (r && r.cat) counts[r.cat] = (counts[r.cat] || 0) + 1; });
+  el.innerHTML = Object.keys(METIERS_MAP).map(cat => {
+    const m = cat.match(/^(\S+)\s+(.*)$/) || [null, '🔧', cat];
+    const n = counts[cat] || 0;
+    return `<button class="lp-cat" onclick="goCategory(${jsArg(cat)})">
+      <span class="lp-cat-ic">${esc(m[1])}</span>
+      <span class="lp-cat-t">${esc(tr(m[2]))}</span>
+      <span class="lp-cat-n">${n ? n + ' ' + tr(n > 1 ? 'artisans' : 'artisan') : tr('Bientôt disponible')}</span>
+    </button>`;
+  }).join('');
+}
+function renderLandingFeatured() {
+  const el = document.getElementById('lp-featured'); if (!el) return;
+  const score = a => { const s = artisanStats(a.id); return (a.verified ? 3 : 0) + s.avg + Math.min(s.count, 10) * 0.2 + ((DB.photos[a.id] || []).length ? 1 : 0) + (a.metier ? 1 : 0); };
+  const top = [...DB.artisans].filter(a => a.name).sort((a, b) => score(b) - score(a)).slice(0, 6);
+  document.getElementById('lp-featured-section').style.display = top.length ? '' : 'none';
+  el.innerHTML = top.map(cardHTML).join('');
+}
+async function initLanding() {
+  const y = document.getElementById('lp-year'); if (y) y.textContent = new Date().getFullYear();
+  startRotator();
+  renderLandingCats();
+  await Promise.all([loadArtisans(), loadAllReviews(), loadAllPhotos()]);
+  renderLandingCats();
+  renderLandingFeatured();
+  loadLandingStats();
+}
+function setupReveal() {
+  const els = document.querySelectorAll('.reveal:not(.visible)');
+  if (!('IntersectionObserver' in window)) { els.forEach(e => e.classList.add('visible')); return; }
+  const io = new IntersectionObserver(entries => entries.forEach(en => {
+    if (en.isIntersecting) { en.target.classList.add('visible'); io.unobserve(en.target); }
+  }), { threshold: 0.12 });
+  els.forEach(e => io.observe(e));
+}
+window.addEventListener('scroll', () => {
+  const nav = document.getElementById('lp-nav');
+  if (nav) nav.classList.toggle('scrolled', window.scrollY > 40);
+}, { passive: true });
+
+// Recherche depuis l'accueil (sans compte)
+let currentCategory = '';
+function goSearch(metier, city) {
+  const m = metier != null ? metier : acVal('home-metier');
+  const c = city != null ? city : acVal('home-city');
+  currentCategory = '';
+  acSetValue('search-metier', m); acSetValue('search-city', c);
+  showPage('user');
+  initUserPage();
+  window.scrollTo(0, 0);
+}
+function quickSearch(metier) { goSearch(metier, acVal('home-city')); }
+function goCategory(cat) {
+  goSearch('', acVal('home-city'));
+  currentCategory = cat;
+  applyFilter();
+}
+function updateNavs() {
+  const logged = !!currentUser;
+  const g = document.getElementById('user-nav-guest'), l = document.getElementById('user-nav-logged');
+  if (g) g.style.display = logged ? 'none' : '';
+  if (l) l.style.display = logged && currentUser.role === 'user' ? '' : 'none';
+  const greet = document.getElementById('user-greeting');
+  if (greet) greet.textContent = logged ? `${tr('Bonjour')}, ${(currentUser.name || '').split(' ')[0]} !` : '';
+}
+
+// ═══════════════════════════════════════
+//  DEMANDES DE DEVIS
+// ═══════════════════════════════════════
+const QUOTE_STATUS = {
+  nouveau: ['🆕', 'Nouvelle'], vu: ['👁️', 'Vue par l\'artisan'], accepte: ['✅', 'Acceptée'],
+  refuse: ['❌', 'Refusée'], termine: ['🏁', 'Terminée'], annule: ['🚫', 'Annulée'],
+};
+function statusBadge(s) { const [ic, l] = QUOTE_STATUS[s] || ['•', s]; return `<span class="q-status q-${esc(s)}">${ic} ${esc(tr(l))}</span>`; }
+function fmtDate(d) {
+  try { return new Date(d).toLocaleDateString(currentLang === 'ar' ? 'ar-MA' : 'fr-FR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }); }
+  catch (_) { return ''; }
+}
+function waLink(phone) { let p = String(phone || '').replace(/[^0-9]/g, ''); if (p.startsWith('0')) p = '212' + p.slice(1); return 'https://wa.me/' + p; }
+
+function openQuoteForm() {
+  if (!currentUser) { showToast('🔐 Connectez-vous pour demander un devis'); openAuth('login'); return; }
+  if (currentUser.role !== 'user') { showToast('⚠️ Les demandes de devis sont réservées aux comptes clients'); return; }
+  const f = document.getElementById('quote-form');
+  f.classList.add('open');
+  const ph = document.getElementById('q-phone'); if (!ph.value) ph.value = currentUser.phone || '';
+  if (!acVal('q-city')) acSetValue('q-city', displayName('ville', currentUser.city || currentDetailArtisan?.city || ''));
+  setTimeout(() => { f.scrollIntoView({ behavior: 'smooth', block: 'center' }); document.getElementById('q-desc').focus(); }, 50);
+}
+function closeQuoteForm() { const f = document.getElementById('quote-form'); if (f) f.classList.remove('open'); }
+async function submitQuote() {
+  if (!currentUser || !currentDetailArtisan) return;
+  const description = document.getElementById('q-desc').value.trim();
+  const client_phone = document.getElementById('q-phone').value.trim();
+  const cityTxt = acVal('q-city');
+  const city = (SMART.resolve('ville', cityTxt) || {}).fr || cityTxt;
+  const preferred_date = document.getElementById('q-date').value.trim();
+  if (description.length < 10) { showToast('⚠️ Décrivez votre besoin (10 caractères minimum)'); return; }
+  if (!client_phone) { showToast('⚠️ Indiquez un numéro de téléphone'); return; }
+  showToast('⏳ Envoi de la demande...');
+  const { error } = await supa.from('quotes').insert({
+    artisan_id: currentDetailArtisan.id, client_user_id: auth.uid(), client_name: currentUser.name || '',
+    client_phone, city, description, preferred_date,
+  });
+  if (error) {
+    console.error('submitQuote:', error);
+    showToast(/Trop de demandes/.test(error.message || '') ? '⚠️ Trop de demandes, réessayez plus tard' : '⚠️ Impossible d\'envoyer la demande');
+    return;
+  }
+  document.getElementById('q-desc').value = ''; document.getElementById('q-date').value = '';
+  closeQuoteForm();
+  showToast('✅ Demande envoyée ! L\'artisan va vous recontacter.');
+  refreshMyQuotesBadge();
+}
+async function loadMyQuotes() {
+  const uid = auth.uid(); if (!uid) return [];
+  const { data } = await supa.from('quotes').select('*').eq('client_user_id', uid).order('created_at', { ascending: false });
+  return data || [];
+}
+async function refreshMyQuotesBadge() {
+  const b = document.getElementById('my-quotes-badge'); if (!b || !currentUser || currentUser.role !== 'user') return;
+  const qs = await loadMyQuotes();
+  const n = qs.filter(q => q.artisan_reply && ['accepte', 'vu'].includes(q.status)).length;
+  b.textContent = n; b.style.display = n ? '' : 'none';
+}
+async function openMyQuotes() {
+  document.getElementById('myquotes-modal').classList.add('open');
+  const el = document.getElementById('myquotes-list');
+  el.innerHTML = `<div class="empty-state" style="padding:40px">${tr('⏳ Chargement...')}</div>`;
+  const qs = await loadMyQuotes();
+  if (!qs.length) {
+    el.innerHTML = `<div class="empty-state" style="padding:40px"><div class="es-icon">📩</div><div class="es-title">${tr('Aucune demande pour l\'instant')}</div><div class="es-sub">${tr('Ouvrez la fiche d\'un artisan et cliquez sur « Demander un devis gratuit ».')}</div></div>`;
+    return;
+  }
+  el.innerHTML = qs.map(q => {
+    const a = DB.artisans.find(x => x.id === q.artisan_id) || {};
+    return `<div class="q-card">
+      <div class="q-head"><div><div class="q-who">${esc(a.name || tr('Artisan'))}</div><div class="q-meta">${esc(displayName('metier', a.metier) || '')} · ${esc(fmtDate(q.created_at))}</div></div>${statusBadge(q.status)}</div>
+      <div class="q-desc">${esc(q.description)}</div>
+      ${q.artisan_reply ? `<div class="q-reply">💬 ${esc(q.artisan_reply)}</div>` : ''}
+      ${['nouveau', 'vu'].includes(q.status) ? `<div class="q-actions"><button class="q-btn no" onclick="cancelQuote(${jsArg(q.id)})">${tr('Annuler la demande')}</button></div>` : ''}
+    </div>`;
+  }).join('');
+}
+function closeMyQuotes() { document.getElementById('myquotes-modal').classList.remove('open'); refreshMyQuotesBadge(); }
+async function cancelQuote(id) {
+  if (!confirm(tr('Annuler cette demande ?'))) return;
+  const { error } = await supa.from('quotes').update({ status: 'annule' }).eq('id', id);
+  showToast(error ? '⚠️ Erreur' : '🚫 Demande annulée');
+  openMyQuotes();
+}
+
+// ── Côté artisan ──
+let artisanQuotes = [];
+async function loadArtisanQuotes() {
+  if (!currentUser || currentUser.role !== 'artisan') return [];
+  const { data } = await supa.from('quotes').select('*').eq('artisan_id', currentUser.id).order('created_at', { ascending: false });
+  artisanQuotes = data || [];
+  const n = artisanQuotes.filter(q => q.status === 'nouveau').length;
+  const b = document.getElementById('artisan-quotes-badge');
+  if (b) { b.textContent = n; b.style.display = n ? '' : 'none'; }
+  const st = document.getElementById('artisan-quotes-stat'); if (st) st.textContent = artisanQuotes.length;
+  return artisanQuotes;
+}
+function renderArtisanQuotes() {
+  const el = document.getElementById('artisan-quotes-list'); if (!el) return;
+  if (!artisanQuotes.length) {
+    el.innerHTML = `<div class="empty-state"><div class="es-icon">📩</div><div class="es-title">${tr('Aucune demande pour l\'instant')}</div><div class="es-sub">${tr('Complétez votre profil et ajoutez des photos pour recevoir plus de demandes.')}</div></div>`;
+    return;
+  }
+  el.innerHTML = artisanQuotes.map(q => {
+    const open = !['refuse', 'termine', 'annule'].includes(q.status);
+    return `<div class="q-card ${q.status === 'nouveau' ? 'q-new' : ''}">
+      <div class="q-head">
+        <div><div class="q-who">${esc(q.client_name || tr('Client'))}</div>
+          <div class="q-meta">📍 ${esc(displayName('ville', q.city) || '—')} · ${esc(fmtDate(q.created_at))}${q.preferred_date ? ' · 🗓️ ' + esc(q.preferred_date) : ''}</div></div>
+        ${statusBadge(q.status)}
+      </div>
+      <div class="q-desc">${esc(q.description)}</div>
+      <div class="q-actions">
+        ${q.client_phone ? `<a class="q-contact tel" href="tel:${esc(q.client_phone.replace(/[^0-9+]/g, ''))}">📞 ${esc(q.client_phone)}</a>
+        <a class="q-contact wa" href="${esc(waLink(q.client_phone))}" target="_blank" rel="noopener">💬 WhatsApp</a>` : ''}
+      </div>
+      ${q.artisan_reply ? `<div class="q-reply">💬 ${esc(q.artisan_reply)}</div>` : ''}
+      ${open ? `<div class="q-actions">
+        <textarea id="reply-${esc(q.id)}" rows="2" maxlength="1000" placeholder="${esc(tr('Votre réponse au client (prix, disponibilité…)'))}"></textarea>
+        <button class="q-btn send" onclick="sendQuoteReply(${jsArg(q.id)})">${tr('Envoyer')}</button>
+      </div>
+      <div class="q-actions">
+        ${q.status !== 'accepte' ? `<button class="q-btn ok" onclick="setQuoteStatus(${jsArg(q.id)},'accepte')">${tr('✅ Accepter')}</button>` : ''}
+        <button class="q-btn no" onclick="setQuoteStatus(${jsArg(q.id)},'refuse')">${tr('❌ Refuser')}</button>
+        <button class="q-btn done" onclick="setQuoteStatus(${jsArg(q.id)},'termine')">${tr('🏁 Terminé')}</button>
+      </div>` : ''}
+    </div>`;
+  }).join('');
+}
+async function openArtisanQuotes() {
+  await loadArtisanQuotes();
+  renderArtisanQuotes();
+  // Les nouvelles demandes sont maintenant vues
+  if (artisanQuotes.some(q => q.status === 'nouveau')) {
+    await supa.from('quotes').update({ status: 'vu' }).eq('artisan_id', currentUser.id).eq('status', 'nouveau');
+    await loadArtisanQuotes();
+  }
+}
+async function setQuoteStatus(id, status) {
+  const { data, error } = await supa.from('quotes').update({ status }).eq('id', id);
+  if (error || !data || !data.length) { showToast('⚠️ Erreur'); return; }
+  showToast('✅ Demande mise à jour');
+  await loadArtisanQuotes(); renderArtisanQuotes();
+}
+async function sendQuoteReply(id) {
+  const t = document.getElementById('reply-' + id);
+  const artisan_reply = (t && t.value.trim()) || '';
+  if (!artisan_reply) { showToast('⚠️ Écrivez une réponse'); return; }
+  const q = artisanQuotes.find(x => x.id === id);
+  const fields = { artisan_reply };
+  if (q && (q.status === 'nouveau' || q.status === 'vu')) fields.status = 'accepte';
+  const { data, error } = await supa.from('quotes').update(fields).eq('id', id);
+  if (error || !data || !data.length) { showToast('⚠️ Erreur'); return; }
+  showToast('✅ Réponse envoyée au client');
+  await loadArtisanQuotes(); renderArtisanQuotes();
+}
+async function loadArtisanViews() {
+  const el = document.getElementById('artisan-views-stat'); if (!el || !currentUser) return;
+  const { data } = await supa.from('artisan_views').select('views').eq('artisan_id', currentUser.id);
+  el.textContent = (data && data[0] && data[0].views) || 0;
+}
+
 // ═══════════════════════════════════════
 //  DÉMARRAGE — après toutes les fonctions
 // ═══════════════════════════════════════
 populateSelects();
+_trObserver.observe(document.body, { childList: true, subtree: true });
+if (currentLang === 'ar') applyLang();
+setupReveal();
+initLanding();
 // Charger les paramètres admin depuis Supabase au démarrage
 (async () => {
   await loadAdminDBFromSupabase();
@@ -3747,6 +4868,9 @@ trackVisit();
 <div class="ac-dropdown" id="pf-metier-drop"></div>
 <div class="ac-dropdown" id="search-city-drop"></div>
 <div class="ac-dropdown" id="search-metier-drop"></div>
+<div class="ac-dropdown" id="home-metier-drop"></div>
+<div class="ac-dropdown" id="home-city-drop"></div>
+<div class="ac-dropdown" id="q-city-drop"></div>
 
 </body>
 </html>
