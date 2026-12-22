@@ -1447,6 +1447,46 @@ html[dir=rtl] .card-photo-count { inset-inline-end:auto; left:10px; }
 .dph-icon { display:flex; align-items:center; justify-content:flex-end; padding-inline-end:48px; font-size:5rem; }
 .dph-icon span { opacity:.55; filter:drop-shadow(0 6px 14px rgba(0,0,0,.25)); }
 @media(max-width:768px){ .card-cover-icon .cc-emoji { width:68px; height:68px; font-size:2.2rem; } }
+
+/* ── Inscription : email ── */
+.email-notice { background:#FFF6EC; border:1px solid #F1D9BF; color:#7A4E2D; border-radius:12px; padding:10px 12px; font-size:.8rem; line-height:1.45; margin-bottom:10px; }
+.field-hint { font-size:.75rem; margin-top:4px; min-height:0; }
+.field-hint.ok { color:var(--teal); }
+.field-hint.err { color:#C0392B; }
+.field-hint.warn { color:#B9770E; }
+.field-hint.warn a { color:#B9770E; font-weight:700; }
+.signup-sent { background:#EAF7F4; border:1px solid #BFE6DE; border-radius:14px; padding:14px; margin-bottom:14px; }
+.ss-title { font-weight:700; color:var(--teal); margin-bottom:6px; }
+.ss-text { font-size:.85rem; color:#335; line-height:1.45; }
+.ss-text strong { word-break:break-all; }
+.ss-small { font-size:.75rem; color:#778; margin-top:6px; }
+.ss-resend { margin-top:10px; background:white; border:1.5px solid var(--teal); color:var(--teal); border-radius:20px; padding:6px 14px; font:600 .8rem 'DM Sans',sans-serif; cursor:pointer; }
+.ss-resend:disabled { opacity:.5; cursor:default; }
+/* ── Fenêtre de confirmation intégrée ── */
+.ask-modal { position:fixed; inset:0; z-index:5000; background:rgba(20,12,6,.55); display:none; align-items:center; justify-content:center; padding:20px; backdrop-filter:blur(4px); }
+.ask-modal.open { display:flex; }
+.ask-box { background:white; border-radius:20px; padding:22px; width:min(420px,100%); box-shadow:0 24px 60px rgba(0,0,0,.3); animation:slideUp .25s ease; }
+.ask-msg { font-size:.95rem; color:var(--earth); line-height:1.5; margin-bottom:16px; }
+.ask-input { width:100%; padding:11px 14px; border:1.5px solid #eee; border-radius:10px; font:400 .95rem 'DM Sans',sans-serif; margin-bottom:16px; outline:none; }
+.ask-input:focus { border-color:var(--clay); }
+.ask-actions { display:flex; gap:10px; justify-content:flex-end; }
+.ask-actions button { border:none; border-radius:22px; padding:10px 18px; font:600 .88rem 'DM Sans',sans-serif; cursor:pointer; }
+.ask-cancel { background:#f3ede6; color:var(--earth); }
+.ask-ok { background:var(--clay); color:white; }
+.ask-ok.danger { background:#C0392B; }
+
+/* ── Espace admin sur téléphone (application Android) : rien ne dépasse de l'écran ── */
+@media(max-width:768px){
+  #page-admin > nav { flex-wrap:wrap; height:auto !important; padding:10px 12px !important; gap:8px; }
+  #page-admin > nav > div:last-child { width:100%; overflow-x:auto; flex-wrap:nowrap; gap:8px !important; padding-bottom:4px; -webkit-overflow-scrolling:touch; }
+  #page-admin .adm-tab, #page-admin > nav button { white-space:nowrap; flex-shrink:0; }
+  #page-admin > div { padding:16px 12px !important; }
+  #page-admin .adm-table { display:block; overflow-x:auto; -webkit-overflow-scrolling:touch; }
+  #page-admin .adm-table td, #page-admin .adm-table th { white-space:nowrap; }
+  #page-admin [style*="grid-template-columns:repeat(4"], #page-admin [style*="grid-template-columns:repeat(3"] { grid-template-columns:1fr 1fr !important; gap:10px !important; }
+  #page-admin [style*="grid-template-columns:1fr 1fr"], #page-admin [style*="grid-template-columns:2fr"] { grid-template-columns:1fr !important; }
+  #page-admin .stats-kpi-card { min-width:0; padding:14px !important; }
+}
 </style>
 </head>
 <body>
@@ -1604,6 +1644,12 @@ html[dir=rtl] .card-photo-count { inset-inline-end:auto; left:10px; }
 
     <!-- LOGIN -->
     <div class="modal-body" id="tab-login">
+      <div class="signup-sent" id="signup-sent" style="display:none">
+        <div class="ss-title">📧 Confirmez votre adresse email</div>
+        <div class="ss-text">Un email vient d'être envoyé à <strong id="signup-sent-email" data-no-tr></strong>. Ouvrez-le et cliquez sur le lien de confirmation, puis revenez vous connecter ici.</div>
+        <div class="ss-small">Rien reçu ? Regardez dans les courriers indésirables (spam). Adresse erronée ? Recommencez l'inscription avec la bonne adresse.</div>
+        <button type="button" class="ss-resend" id="signup-resend" onclick="resendConfirmation()">Renvoyer l'email</button>
+      </div>
       <div class="field">
         <label>Adresse email</label>
         <input type="email" id="login-email" placeholder="votre@email.com">
@@ -1644,7 +1690,11 @@ html[dir=rtl] .card-photo-count { inset-inline-end:auto; left:10px; }
           <div class="field"><label>Nom</label><input type="text" id="reg-lname" placeholder="Nom"></div>
         </div>
       </div>
-      <div class="field"><label>Adresse email</label><input type="email" id="reg-email" placeholder="votre@email.com"></div>
+      <div class="email-notice">📧 <strong>Votre adresse email sera votre identifiant de connexion.</strong> Un email de confirmation y sera envoyé : elle doit être correcte et vous devez pouvoir l'ouvrir.</div>
+      <div class="field"><label>Adresse email *</label><input type="email" id="reg-email" placeholder="votre@email.com" autocomplete="email" autocapitalize="off" spellcheck="false" oninput="checkRegEmail()" onblur="checkRegEmail(true)">
+        <div class="field-hint" id="reg-email-hint"></div></div>
+      <div class="field"><label>Confirmez l'adresse email *</label><input type="email" id="reg-email2" placeholder="Retapez la même adresse" autocomplete="off" autocapitalize="off" spellcheck="false" oninput="checkRegEmail()" onpaste="return false">
+        <div class="field-hint" id="reg-email2-hint"></div></div>
       <div class="field"><label>Téléphone</label><input type="tel" id="reg-phone" placeholder="+212 6XX XXX XXX"></div>
       <div class="field"><label>Ville</label>
         <div class="ac-wrap">
@@ -2191,6 +2241,18 @@ html[dir=rtl] .card-photo-count { inset-inline-end:auto; left:10px; }
 <div class="toast" id="toast"></div>
 
 <!-- Supabase via fetch direct - pas de SDK -->
+<!-- FENÊTRE DE CONFIRMATION (fonctionne aussi dans l'application Android) -->
+<div class="ask-modal" id="ask-modal">
+  <div class="ask-box" role="dialog" aria-modal="true">
+    <div class="ask-msg" id="ask-msg"></div>
+    <input class="ask-input" id="ask-input" type="password" style="display:none">
+    <div class="ask-actions">
+      <button type="button" class="ask-cancel" id="ask-cancel">Annuler</button>
+      <button type="button" class="ask-ok" id="ask-ok">Confirmer</button>
+    </div>
+  </div>
+</div>
+
 <script>
 // ═══════════════════════════════════════
 //  SUPABASE — Connexion base de données
@@ -2267,6 +2329,7 @@ const auth = {
     if (t) await this._call('POST', 'logout', {}, t);
   },
   recover(email) { return this._call('POST', 'recover?redirect_to=' + this._redirect(), { email }); },
+  resend(email) { return this._call('POST', 'resend?redirect_to=' + this._redirect(), { type: 'signup', email }); },
   updatePassword(password) { return this._call('PUT', 'user', { password }, this.session && this.session.access_token); },
   async fetchUser(token) {
     const r = await this._call('GET', 'user', undefined, token);
@@ -2430,10 +2493,14 @@ async function saveReview(review) {
 
 // Supprimer un artisan
 async function deleteArtisan(id) {
+  // La fiche d'abord : sans droit, Supabase ne renvoie pas d'erreur mais ne supprime rien,
+  // et dans ce cas on ne touche ni aux photos ni aux avis.
+  const { data, error } = await supa.from('artisans').delete().eq('id', id);
+  if (error) console.error('deleteArtisan:', error);
+  if (error || !Array.isArray(data) || !data.length) return false;
   await supa.from('photos').delete().eq('artisan_id', id);
   await supa.from('reviews').delete().eq('artisan_id', id);
-  const { error } = await supa.from('artisans').delete().eq('id', id);
-  return !error;
+  return true;
 }
 
 // ── Cloudinary Config ───────────────────
@@ -2760,7 +2827,7 @@ function openAuth(mode) {
     switchAuthTab('login', document.querySelectorAll('.auth-tab')[0]);
   }
 }
-function closeAuth() { document.getElementById('auth-modal').classList.remove('open'); }
+function closeAuth() { document.getElementById('auth-modal').classList.remove('open'); showSignupSent(''); }
 function switchAuthTab(tab, el) {
   document.querySelectorAll('.auth-tab').forEach(t=>t.classList.remove('active'));
   el.classList.add('active');
@@ -2865,7 +2932,12 @@ async function doRegister() {
   const city  = (SMART.resolve('ville', acVal('reg-city'), 70) || {}).fr || acVal('reg-city');
   const pwd   = document.getElementById('reg-pwd').value;
 
+  const email2 = document.getElementById('reg-email2').value.trim().toLowerCase();
   if (!fname||!lname||!email||!phone||!city||!pwd) { showToast('⚠️ Remplissez tous les champs'); return; }
+  if (!EMAIL_RE.test(email)) { checkRegEmail(true); showToast('⚠️ Adresse email invalide'); document.getElementById('reg-email').focus(); return; }
+  if (email !== email2) { checkRegEmail(true); showToast('⚠️ Les deux adresses ne sont pas identiques'); document.getElementById('reg-email2').focus(); return; }
+  const sug = emailSuggestion(email);
+  if (sug && !(await askConfirm(`L'adresse « ${email} » semble contenir une faute. Le lien de confirmation y sera envoyé : continuer quand même ?`, { ok: 'Continuer' }))) return;
   if (pwd.length < 8) { showToast('⚠️ Mot de passe trop court (8 min)'); return; }
 
   showToast('⏳ Inscription en cours...');
@@ -2878,6 +2950,7 @@ async function doRegister() {
   // Confirmation par email activée dans Supabase
   switchAuthTab('login', document.querySelectorAll('.auth-tab')[0]);
   document.getElementById('login-email').value = email;
+  showSignupSent(email);
   showToast('📧 Inscription réussie ! Cliquez sur le lien reçu par email puis connectez-vous.');
 }
 
@@ -2887,6 +2960,89 @@ async function doForgotPassword() {
   const r = await auth.recover(email);
   if (r.error) { showToast('⚠️ ' + authErrorMsg(r.error)); return; }
   showToast('📧 Si un compte existe, un lien de réinitialisation a été envoyé.');
+}
+
+
+// ═══════════════════════════════════════
+//  FENÊTRES DE CONFIRMATION INTÉGRÉES
+//  confirm() et prompt() ne s'affichent pas dans les applications Android
+//  (WebView) : elles répondent « non » sans rien montrer.
+// ═══════════════════════════════════════
+function _ask(message, opts) {
+  opts = opts || {};
+  return new Promise(resolve => {
+    const m = document.getElementById('ask-modal'), inp = document.getElementById('ask-input');
+    const ok = document.getElementById('ask-ok'), ko = document.getElementById('ask-cancel');
+    document.getElementById('ask-msg').textContent = tr(message);
+    ok.textContent = tr(opts.ok || 'Confirmer');
+    ko.textContent = tr(opts.cancel || 'Annuler');
+    ok.classList.toggle('danger', !!opts.danger);
+    inp.style.display = opts.input ? '' : 'none';
+    inp.value = ''; inp.placeholder = opts.placeholder ? tr(opts.placeholder) : '';
+    const done = v => { m.classList.remove('open'); ok.onclick = ko.onclick = m.onclick = inp.onkeydown = null; resolve(v); };
+    ok.onclick = () => done(opts.input ? inp.value : true);
+    ko.onclick = () => done(opts.input ? null : false);
+    m.onclick = e => { if (e.target === m) done(opts.input ? null : false); };
+    inp.onkeydown = e => { if (e.key === 'Enter') ok.click(); if (e.key === 'Escape') ko.click(); };
+    m.classList.add('open');
+    setTimeout(() => (opts.input ? inp : ok).focus(), 50);
+  });
+}
+function askConfirm(message, opts) { return _ask(message, opts); }
+function askInput(message, opts) { return _ask(message, { ...(opts || {}), input: true }); }
+
+// ═══════════════════════════════════════
+//  EMAIL D'INSCRIPTION : vérifications
+// ═══════════════════════════════════════
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i;
+const EMAIL_DOMAINS = ['gmail.com','hotmail.com','hotmail.fr','outlook.com','outlook.fr','yahoo.com','yahoo.fr','live.com','live.fr','icloud.com','menara.ma','gmx.fr','msn.com','aol.com','protonmail.com'];
+// Faute probable dans le domaine (gmial.com, gmail.co, hotmial.fr…) → suggestion
+function emailSuggestion(email) {
+  const m = String(email || '').toLowerCase().match(/^([^@\s]+)@([^@\s]+)$/);
+  if (!m) return null;
+  const dom = m[2];
+  if (EMAIL_DOMAINS.includes(dom)) return null;
+  let best = null, bd = 3;
+  for (const d of EMAIL_DOMAINS) { const x = SMART.dist(dom, d); if (x < bd) { bd = x; best = d; } }
+  if (!best && /^g?mail\.?$|^gmai?l?$/.test(dom)) best = 'gmail.com';
+  return best ? m[1] + '@' + best : null;
+}
+function checkRegEmail(blur) {
+  const e1 = document.getElementById('reg-email'), e2 = document.getElementById('reg-email2');
+  const h1 = document.getElementById('reg-email-hint'), h2 = document.getElementById('reg-email2-hint');
+  const v1 = e1.value.trim().toLowerCase(), v2 = e2.value.trim().toLowerCase();
+  h1.className = 'field-hint'; h1.innerHTML = '';
+  if (v1) {
+    const sug = emailSuggestion(v1);
+    if (sug) { h1.className = 'field-hint warn'; h1.innerHTML = `${esc(tr('Vouliez-vous dire'))} <a href="#" data-no-tr onmousedown="event.preventDefault();useEmailSuggestion(${jsArg(sug)})" ontouchstart="event.preventDefault();useEmailSuggestion(${jsArg(sug)})" onclick="event.preventDefault()">${esc(sug)}</a> ?`; }
+    else if (!EMAIL_RE.test(v1)) { if (blur) { h1.className = 'field-hint err'; h1.textContent = tr('Adresse email invalide'); } }
+    else { h1.className = 'field-hint ok'; h1.textContent = '✓'; }
+  }
+  h2.className = 'field-hint'; h2.textContent = '';
+  if (v2) {
+    if (v1 === v2) { h2.className = 'field-hint ok'; h2.textContent = '✓ ' + tr('Les deux adresses sont identiques'); }
+    else if (v2.length >= v1.length || blur) { h2.className = 'field-hint err'; h2.textContent = tr('Les deux adresses ne sont pas identiques'); }
+  }
+}
+function useEmailSuggestion(sug) {
+  document.getElementById('reg-email').value = sug;
+  checkRegEmail();
+  document.getElementById('reg-email2').focus();
+}
+function showSignupSent(email) {
+  const box = document.getElementById('signup-sent');
+  if (!box) return;
+  document.getElementById('signup-sent-email').textContent = email;
+  box.style.display = email ? '' : 'none';
+  box.dataset.email = email || '';
+}
+async function resendConfirmation() {
+  const email = document.getElementById('signup-sent').dataset.email;
+  if (!email) return;
+  const b = document.getElementById('signup-resend'); b.disabled = true;
+  const r = await auth.resend(email);
+  showToast(r.error ? '⚠️ ' + authErrorMsg(r.error) : '📧 Email de confirmation renvoyé');
+  setTimeout(() => { b.disabled = false; }, 30000);
 }
 
 // Retour depuis un lien reçu par email (confirmation ou mot de passe oublié)
@@ -2899,7 +3055,7 @@ async function consumeAuthRedirect() {
   if (!user) return;
   auth._store({ access_token, refresh_token: h.get('refresh_token'), expires_in: h.get('expires_in'), user });
   if (h.get('type') === 'recovery') {
-    const pwd = prompt('Choisissez un nouveau mot de passe (8 caractères minimum) :');
+    const pwd = await askInput('Choisissez un nouveau mot de passe (8 caractères minimum) :', { ok: 'Enregistrer', placeholder: 'Minimum 8 caractères' });
     if (pwd && pwd.length >= 8) {
       const r = await auth.updatePassword(pwd);
       showToast(r.error ? '⚠️ ' + authErrorMsg(r.error) : '✅ Mot de passe modifié');
@@ -3951,7 +4107,17 @@ const AR = {
   'Aucun résultat':'لا توجد نتائج', 'Nouveau':'جديد', 'Vérifié':'موثّق', 'En attente':'قيد المراجعة', 'Métier non défini':'مهنة غير محددة',
   'Disponible':'متاح', 'Occupé':'مشغول', 'DH':'درهم', 'heure':'ساعة', '/heure':'/ساعة', 'Contacter':'تواصل', 'Sur devis':'حسب العرض', 'avis':'رأي',
   'Aucun artisan trouvé':'لم يتم العثور على أي حرفي', 'Modifiez vos critères de recherche':'غيّر معايير البحث', 'Catégorie':'الفئة', 'Recherche':'البحث', 'Résultats pour':'نتائج البحث عن',
-  'Bonjour':'مرحباً', 'Recommandés':'الموصى بهم', "Voir plus d'artisans":'عرض المزيد من الحرفيين', 'Voir les photos':'عرض الصور',
+  'Bonjour':'مرحباً',
+  'Votre adresse email sera votre identifiant de connexion.':'بريدك الإلكتروني سيكون معرّف تسجيل الدخول.',
+  "Un email de confirmation y sera envoyé : elle doit être correcte et vous devez pouvoir l'ouvrir.":'ستتوصل فيه برسالة تأكيد: يجب أن يكون صحيحاً وأن تستطيع فتحه.',
+  'Adresse email *':'البريد الإلكتروني *', "Confirmez l'adresse email *":'أكّد البريد الإلكتروني *', 'Retapez la même adresse':'أعد كتابة نفس البريد',
+  'Vouliez-vous dire':'هل تقصد', 'Les deux adresses sont identiques':'العنوانان متطابقان', 'Les deux adresses ne sont pas identiques':'العنوانان غير متطابقين',
+  'Confirmez votre adresse email':'أكّد بريدك الإلكتروني', "Un email vient d'être envoyé à":'أُرسلت رسالة إلى',
+  'Ouvrez-le et cliquez sur le lien de confirmation, puis revenez vous connecter ici.':'افتحها واضغط على رابط التأكيد، ثم عد لتسجيل الدخول هنا.',
+  "Rien reçu ? Regardez dans les courriers indésirables (spam). Adresse erronée ? Recommencez l'inscription avec la bonne adresse.":'لم تصلك؟ تحقق من الرسائل غير المرغوب فيها (spam). العنوان خاطئ؟ أعد التسجيل بالعنوان الصحيح.',
+  "Renvoyer l'email":'إعادة إرسال الرسالة', 'Email de confirmation renvoyé':'تمت إعادة إرسال رسالة التأكيد',
+  'Confirmer':'تأكيد', 'Continuer':'متابعة', 'Garder la demande':'الإبقاء على الطلب', 'Enregistrer':'حفظ', 'Supprimer':'حذف',
+  'Choisissez un nouveau mot de passe (8 caractères minimum) :':'اختر كلمة مرور جديدة (8 أحرف على الأقل):', 'Recommandés':'الموصى بهم', "Voir plus d'artisans":'عرض المزيد من الحرفيين', 'Voir les photos':'عرض الصور',
   // ── Fiche artisan
   'Demander un devis gratuit':'اطلب عرض سعر مجاني', 'Appeler':'اتصال', 'Votre demande de devis':'طلب عرض السعر', 'Décrivez votre besoin *':'صِف حاجتك *',
   'Téléphone *':'الهاتف *', 'Date souhaitée':'التاريخ المرغوب', 'Envoyer la demande':'إرسال الطلب', 'Annuler':'إلغاء',
@@ -4125,7 +4291,7 @@ function trackVisit() {
 }
 
 async function adminResetVisits() {
-  if (!confirm('Réinitialiser tout l\'historique des visites ?')) return;
+  if (!(await askConfirm('Réinitialiser tout l\'historique des visites ?', { ok: 'Réinitialiser', danger: true }))) return;
   const { error } = await supa.from('site_visits').delete().gte('day', '2000-01-01');
   renderAdmStats();
   showToast(error ? '⚠️ Erreur' : '🗑️ Historique réinitialisé');
@@ -4433,10 +4599,11 @@ async function admToggleVerify(i) {
   showToast(saved.verified?'✅ Artisan vérifié':'Vérification retirée');
 }
 async function admDelArtisan(i) {
-  if(!confirm('Supprimer '+DB.artisans[i].name+' ?')) return;
-  const ok = await deleteArtisan(DB.artisans[i].id);
+  const a = DB.artisans[i]; if (!a) return;
+  if (!(await askConfirm('Supprimer définitivement '+a.name+' (fiche, photos, avis et demandes de devis) ?', { ok: 'Supprimer', danger: true }))) return;
+  const ok = await deleteArtisan(a.id);
   if (!ok) { showToast('⚠️ Suppression refusée'); return; }
-  DB.artisans.splice(i,1); renderAdmArtisans();
+  DB.artisans = DB.artisans.filter(x => x.id !== a.id); renderAdmArtisans();
   showToast('🗑️ Artisan supprimé');
 }
 
@@ -4982,7 +5149,7 @@ async function openMyQuotes() {
 }
 function closeMyQuotes() { document.getElementById('myquotes-modal').classList.remove('open'); refreshMyQuotesBadge(); }
 async function cancelQuote(id) {
-  if (!confirm(tr('Annuler cette demande ?'))) return;
+  if (!(await askConfirm('Annuler cette demande ?', { ok: 'Annuler la demande', cancel: 'Garder la demande', danger: true }))) return;
   const { error } = await supa.from('quotes').update({ status: 'annule' }).eq('id', id);
   showToast(error ? '⚠️ Erreur' : '🚫 Demande annulée');
   openMyQuotes();
