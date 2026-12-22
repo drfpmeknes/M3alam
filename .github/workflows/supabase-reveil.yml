@@ -1,0 +1,40 @@
+# Garde la base Supabase éveillée.
+# Le plan gratuit de Supabase met le projet en pause après 7 jours sans activité.
+# Cette tâche interroge la base deux fois par semaine (lundi et jeudi).
+# Si l'appel échoue, GitHub envoie un e-mail au propriétaire du dépôt.
+name: Réveil Supabase
+
+on:
+  schedule:
+    - cron: '23 7 * * 1,4'   # lundi et jeudi à 7h23 (UTC)
+  workflow_dispatch:          # bouton « Run workflow » pour tester à la main
+
+permissions:
+  contents: read
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      # Mêmes valeurs publiques que dans index.html (clé « publishable », pas de secret)
+      SUPA_URL: https://skpdhqsvpcwrddjdilox.supabase.co
+      SUPA_KEY: sb_publishable_qX4cDjzvaZUFa2r9OGSg1Q_YaE_hPPB
+    steps:
+      - name: Interroger la base
+        run: |
+          for essai in 1 2 3; do
+            code=$(curl -sS -o reponse.json -w '%{http_code}' -X POST \
+              "$SUPA_URL/rest/v1/rpc/public_stats" \
+              -H "apikey: $SUPA_KEY" -H "Authorization: Bearer $SUPA_KEY" \
+              -H "Content-Type: application/json" -d '{}' || echo 000)
+            echo "Essai $essai : HTTP $code"
+            if [ "$code" = "200" ]; then
+              echo "Base éveillée. Chiffres publics :"; cat reponse.json; echo
+              exit 0
+            fi
+            sleep 20
+          done
+          echo "::error::La base Supabase ne répond pas (HTTP $code). Elle est peut-être en pause : ouvrez https://supabase.com/dashboard et cliquez sur « Restore project »."
+          cat reponse.json 2>/dev/null || true
+          exit 1
