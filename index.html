@@ -1349,6 +1349,87 @@ html[dir=rtl] .toast { right:auto; left:30px; }
   html[dir=rtl] .lp-search .btn-search { border-radius:0 0 16px 16px; }
   html[dir=rtl] .lp-search > .search-field:first-child { border-radius:16px 16px 0 0; }
 }
+
+/* ── Cartes compactes (une grande photo) ── */
+.artisan-grid { grid-template-columns:repeat(auto-fill, minmax(250px,1fr)); gap:20px; }
+.card-cover {
+  height:160px; position:relative; overflow:hidden;
+  display:flex; align-items:center; justify-content:center;
+  font-size:3.2rem; background-size:cover; background-position:center;
+  transition:transform .5s;
+}
+.card-cover-wrap { overflow:hidden; position:relative; }
+.artisan-card:hover .card-cover { transform:scale(1.05); }
+.card-cover .cc-emoji { filter:drop-shadow(0 6px 14px rgba(0,0,0,.25)); opacity:.9; }
+.card-cover-wrap .card-badge { z-index:2; }
+.card-photo-count {
+  position:absolute; bottom:10px; inset-inline-end:10px; z-index:2;
+  background:rgba(20,12,6,.62); color:#fff; border:none; border-radius:20px;
+  padding:5px 11px; font:600 .78rem 'DM Sans',sans-serif; cursor:zoom-in;
+  backdrop-filter:blur(6px); transition:background .2s;
+}
+.card-photo-count:hover { background:rgba(20,12,6,.85); }
+.card-avail { display:inline-block; width:8px; height:8px; border-radius:50%; background:#3DAD9C; margin-inline-start:6px; vertical-align:middle; box-shadow:0 0 0 3px rgba(61,173,156,.18); }
+.card-avail.off { background:#ccc; box-shadow:none; }
+.card-sub { font-size:.8rem; color:#999; margin-top:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.card-sub .cs-metier { color:var(--clay); font-weight:600; }
+.card-header > div:last-child { min-width:0; flex:1; }
+.card-name { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.card-rating { margin:10px 0 12px; }
+.grid-more-wrap { text-align:center; margin:28px 0 8px; }
+.grid-more {
+  background:white; border:1.5px solid var(--clay); color:var(--clay);
+  padding:12px 28px; border-radius:30px; font:600 .92rem 'DM Sans',sans-serif; cursor:pointer;
+  transition:all .2s;
+}
+.grid-more:hover { background:var(--clay); color:white; }
+.grid-more-info { font-size:.8rem; color:#aaa; margin-top:8px; }
+@media(max-width:768px){
+  .artisan-grid { grid-template-columns:1fr 1fr; gap:12px; }
+  .card-cover { height:120px; font-size:2.4rem; }
+  .card-body { padding:10px 11px; }
+  .card-footer { flex-wrap:wrap; gap:8px; }
+  .card-footer .btn-contact { width:100%; }
+}
+@media(max-width:380px){ .artisan-grid { grid-template-columns:1fr; } }
+@media(max-width:768px){
+  .user-nav { padding:0 14px; height:60px; gap:8px; }
+  .user-nav .logo { font-size:1.3rem; }
+  .user-nav-actions { gap:6px; }
+  .user-nav .btn-ghost, .user-nav .lang-btn { padding:6px 11px; font-size:.8rem; white-space:nowrap; }
+  .user-nav .nav-register { display:none; }
+  #user-greeting { display:none; }
+  .search-bar > .search-field:first-child { border-radius:16px 16px 0 0; }
+  .search-bar .btn-search { border-radius:0 0 16px 16px; padding:14px; }
+  html[dir=rtl] .search-bar > .search-field:first-child { border-radius:16px 16px 0 0; }
+  html[dir=rtl] .search-bar .btn-search { border-radius:0 0 16px 16px; }
+}
+
+/* ── Fiche : photos en grand ── */
+.detail-hero.has-photos { height:320px; cursor:zoom-in; }
+.detail-hero.has-photos .detail-photos-bg { opacity:1; gap:3px; }
+.detail-hero.has-photos::after {
+  content:''; position:absolute; inset:0; pointer-events:none;
+  background:linear-gradient(to top, rgba(20,12,6,.82) 0%, rgba(20,12,6,.25) 38%, transparent 60%);
+}
+.detail-photos-bg.n1 { grid-template-columns:1fr; }
+.detail-photos-bg.n3 { grid-template-columns:2fr 1fr; grid-template-rows:1fr 1fr; }
+.detail-photos-bg.n3 .dph:first-child { grid-row:1/-1; }
+.detail-hero .dph { cursor:zoom-in; transition:filter .2s; }
+.detail-hero .dph:hover { filter:brightness(1.08); }
+.detail-hero .detail-identity, .detail-hero .detail-close { z-index:3; }
+.detail-hero .detail-identity { pointer-events:none; }
+.detail-all-photos {
+  position:absolute; top:16px; inset-inline-start:16px; z-index:3;
+  background:rgba(255,255,255,.92); color:var(--earth); border:none; border-radius:20px;
+  padding:7px 14px; font:600 .8rem 'DM Sans',sans-serif; cursor:pointer;
+}
+.dph-thumb { position:relative; }
+.dph-thumb::after { content:'🔍'; position:absolute; inset:0; display:flex; align-items:center; justify-content:center; background:rgba(0,0,0,.35); opacity:0; transition:opacity .2s; font-size:1.4rem; }
+.dph-thumb:hover::after { opacity:1; }
+@media(max-width:768px){ .detail-hero.has-photos { height:240px; } }
+html[dir=rtl] .card-photo-count { inset-inline-end:auto; left:10px; }
+.lightbox-img { touch-action:pan-y; user-select:none; }
 </style>
 </head>
 <body>
@@ -1748,7 +1829,7 @@ html[dir=rtl] .toast { right:auto; left:30px; }
       <span style="font-size:0.85rem;color:#999" id="user-greeting"></span>
       <span id="user-nav-guest" class="user-nav-actions">
         <button class="btn-ghost" onclick="openAuth('login')">Se connecter</button>
-        <button class="btn-primary" style="padding:8px 20px;font-size:0.85rem" onclick="openAuth('register')">Inscription gratuite</button>
+        <button class="btn-primary nav-register" style="padding:8px 20px;font-size:0.85rem" onclick="openAuth('register')">Inscription gratuite</button>
       </span>
       <span id="user-nav-logged" class="user-nav-actions" style="display:none">
         <button class="btn-ghost" onclick="openMyQuotes()">📩 Mes demandes<span class="count-badge" id="my-quotes-badge" style="display:none">0</span></button>
@@ -1798,6 +1879,7 @@ html[dir=rtl] .toast { right:auto; left:30px; }
     <div class="results-header">
       <div class="results-count"><strong id="results-num">0</strong> artisans trouvés</div>
       <select class="sort-select" id="sort-select" onchange="sortAndRender()">
+        <option value="reco">Recommandés</option>
         <option value="rating">Mieux notés</option>
         <option value="price-asc">Prix croissant</option>
         <option value="price-desc">Prix décroissant</option>
@@ -1846,7 +1928,7 @@ html[dir=rtl] .toast { right:auto; left:30px; }
         <div>
           <div class="detail-section-title">À propos</div>
           <div class="detail-bio" id="detail-bio"></div>
-          <div style="margin-top:20px">
+          <div style="margin-top:20px" id="detail-tags-wrap">
             <div class="detail-section-title">Spécialités</div>
             <div class="card-tags" id="detail-tags"></div>
           </div>
@@ -2199,6 +2281,17 @@ async function supaRequest(method, url, body, extraHeaders) {
   }
 }
 
+// Lit toute une table par paquets de 1000 lignes (limite de Supabase)
+async function fetchAll(table, cols, orderCol, asc) {
+  const all = [], size = 1000;
+  for (let off = 0; ; off += size) {
+    const { data, error } = await supa.from(table).select(cols).order(orderCol, { ascending: asc !== false }).page(size, off);
+    if (error) return off ? { data: all, error: null } : { data: null, error };
+    all.push(...(data || []));
+    if (!data || data.length < size) return { data: all, error: null };
+  }
+}
+
 // Client REST direct - pas besoin du SDK
 const supa = {
   from(table) { return new SupaTable(table); },
@@ -2223,6 +2316,7 @@ class SupaTable {
   }
   eq(col, val) { this._filters.push(col + '=eq.' + encodeURIComponent(val)); return this; }
   gte(col, val) { this._filters.push(col + '=gte.' + encodeURIComponent(val)); return this; }
+  page(limit, offset) { this._filters.push('limit=' + limit, 'offset=' + offset); return this; }
   order(col, opts) { this._orderCol = col; this._orderAsc = !(opts && opts.ascending === false); return this; }
   single() { this._single = true; return this; }
   insert(row) { this._method = 'POST'; this._body = row; return this; }
@@ -2273,7 +2367,7 @@ function normalizeArtisan(a) {
 
 // Charger tous les artisans depuis Supabase
 async function loadArtisans() {
-  const { data, error } = await supa.from('artisans').select('*').order('created_at', {ascending:false});
+  const { data, error } = await fetchAll('artisans', '*', 'created_at', false);
   if (!error && data) {
     DB.artisans = data.map(normalizeArtisan);
     displayedArtisans = [...DB.artisans];
@@ -2289,7 +2383,7 @@ async function loadReviews(artisanId) {
 
 // Charger toutes les reviews
 async function loadAllReviews() {
-  const { data } = await supa.from('reviews').select('*');
+  const { data } = await fetchAll('reviews', '*', 'id');
   if (data) DB.reviews = data.map(r => ({ ...r, artisanId: r.artisan_id }));
   return DB.reviews;
 }
@@ -3136,10 +3230,11 @@ function getAvgRating(id){
 function getStars(rating){ const r=Math.max(0,Math.min(5,Math.round(+rating||0))); return '★'.repeat(r)+'☆'.repeat(5-r); }
 
 function sortAndRender(){
-  const sort=document.getElementById('sort-select')?.value||'rating';
+  const sort=document.getElementById('sort-select')?.value||'reco';
   let arr=[...displayedArtisans];
   switch(sort){
-    case 'rating':     arr.sort((a,b)=>getAvgRating(b.id)-getAvgRating(a.id)); break;
+    case 'reco':       arr.sort((a,b)=>profileScore(b)-profileScore(a)); break;
+    case 'rating':     arr.sort((a,b)=>(getAvgRating(b.id)-getAvgRating(a.id)) || (artisanStats(b.id).count-artisanStats(a.id).count) || (profileScore(b)-profileScore(a))); break;
     case 'price-asc':  arr.sort((a,b)=>a.rate-b.rate); break;
     case 'price-desc': arr.sort((a,b)=>b.rate-a.rate); break;
     case 'exp': arr.sort((a,b)=>{const o=['Moins d\'1 an','1-3 ans','3-5 ans','5-10 ans','Plus de 10 ans'];return o.indexOf(b.exp)-o.indexOf(a.exp);}); break;
@@ -3147,14 +3242,44 @@ function sortAndRender(){
   renderArtisanGrid(arr);
 }
 
+const GRID_PAGE = 12;
+let _gridList = [], _gridShown = 0, _gridObserver = null;
 function renderArtisanGrid(artisans){
   const grid=document.getElementById('artisan-grid');
   document.getElementById('results-num').textContent=artisans.length;
+  _gridList = artisans; _gridShown = 0;
   if(!artisans.length){
     grid.innerHTML='<div class="empty-state" style="grid-column:1/-1"><div class="es-icon">🔍</div><div class="es-title">'+tr('Aucun artisan trouvé')+'</div><div class="es-sub">'+tr('Modifiez vos critères de recherche')+'</div></div>';
+    updateGridMore();
     return;
   }
-  grid.innerHTML=artisans.map(cardHTML).join('');
+  grid.innerHTML='';
+  showMoreArtisans();
+}
+function showMoreArtisans(){
+  const grid=document.getElementById('artisan-grid');
+  const next=_gridList.slice(_gridShown, _gridShown + GRID_PAGE);
+  grid.insertAdjacentHTML('beforeend', next.map(cardHTML).join(''));
+  _gridShown += next.length;
+  updateGridMore();
+}
+function updateGridMore(){
+  let wrap=document.getElementById('grid-more-wrap');
+  if(!wrap){
+    wrap=document.createElement('div'); wrap.id='grid-more-wrap'; wrap.className='grid-more-wrap';
+    document.getElementById('artisan-grid').after(wrap);
+  }
+  const rest=_gridList.length-_gridShown;
+  wrap.innerHTML = rest>0
+    ? `<button class="grid-more" onclick="showMoreArtisans()">${tr('Voir plus d\'artisans')} (${Math.min(rest,GRID_PAGE)})</button><div class="grid-more-info">${_gridShown} / ${_gridList.length}</div>`
+    : '';
+  // Chargement automatique en arrivant en bas de la liste
+  if(!_gridObserver && 'IntersectionObserver' in window){
+    _gridObserver=new IntersectionObserver(es=>es.forEach(e=>{
+      if(e.isIntersecting && _gridShown<_gridList.length && document.getElementById('page-user').classList.contains('active')) showMoreArtisans();
+    }),{rootMargin:'300px'});
+    _gridObserver.observe(wrap);
+  }
 }
 
 // ═══════════════════════════════════════
@@ -3173,6 +3298,7 @@ function openDetail(id, keepState){
   document.getElementById('detail-meta').textContent=`${displayName('metier', a.metier)||''} · ${displayName('ville', a.city)||''} · ★ ${avg} (${revs.length} ${tr('avis')})`;
   document.getElementById('detail-bio').textContent=a.bio||tr('Aucune description renseignée.');
   document.getElementById('detail-tags').innerHTML=(a.skills||[]).map(s=>`<span class="ctag">${esc(s)}</span>`).join('');
+  document.getElementById('detail-tags-wrap').style.display=(a.skills||[]).length?'':'none';
 
   document.getElementById('detail-info-list').innerHTML=[
     ['📍','Ville',displayName('ville', a.city)||'—'],
@@ -3203,18 +3329,28 @@ function openDetail(id, keepState){
   dbLoadPhotos(id).then(photos => {
     const real = photos.map(safeImg).filter(p=>p);
     // Hero background — 2 premières vraies photos
+    if (!currentDetailArtisan || currentDetailArtisan.id !== id) return;
     const bg=document.getElementById('detail-photos-bg');
-    bg.innerHTML=[0,1].map(i=>{
-      return real[i]
-        ? `<div class="dph" style="background:url(${real[i]}) center/cover no-repeat"></div>`
-        : `<div class="dph" style="background:${PHOTO_GRADIENTS[(id.charCodeAt(1)+i)%PHOTO_GRADIENTS.length]}"></div>`;
-    }).join('');
+    const hero=bg.parentElement;
+    hero.classList.toggle('has-photos', real.length>0);
+    const oldBtn=hero.querySelector('.detail-all-photos'); if(oldBtn) oldBtn.remove();
+    if (real.length) {
+      const shown=real.slice(0,3);
+      bg.className='detail-photos-bg n'+(shown.length===1?1:shown.length===2?2:3);
+      bg.innerHTML=shown.map((src,i)=>`<div class="dph" style="background-image:url('${esc(src)}')" onclick="openLightbox(window._lbCurrentPhotos,${i})"></div>`).join('');
+      hero.insertAdjacentHTML('beforeend', `<button class="detail-all-photos" onclick="openLightbox(window._lbCurrentPhotos,0)">📷 ${tr('Voir les photos')} (${real.length})</button>`);
+    } else {
+      bg.className='detail-photos-bg';
+      bg.innerHTML=[0,1].map(i=>`<div class="dph" style="background:${PHOTO_GRADIENTS[(id.charCodeAt(1)+i)%PHOTO_GRADIENTS.length]}"></div>`).join('');
+    }
     // Thumbnails — toutes les photos (jusqu'à 8)
     window._lbCurrentPhotos = real;
     const thumbs = real.length > 0
-      ? real.map((src, i) => `<div class="dph-thumb" style="background:url(${src}) center/cover no-repeat" onclick="openLightbox(window._lbCurrentPhotos,${i})"></div>`)
-      : [0,1,2,3].map(i => `<div class="dph-thumb" style="background:${PHOTO_GRADIENTS[(id.charCodeAt(1)+i+2)%PHOTO_GRADIENTS.length]}"></div>`);
-    document.getElementById('detail-photos-row').innerHTML = thumbs.join('');
+      ? real.map((src, i) => `<div class="dph-thumb" style="background-image:url('${esc(src)}')" onclick="openLightbox(window._lbCurrentPhotos,${i})"></div>`)
+      : [];
+    const row = document.getElementById('detail-photos-row');
+    row.innerHTML = thumbs.join('');
+    row.parentElement.style.display = real.length ? '' : 'none';
   });
 
   // Charger avatar réel
@@ -3322,6 +3458,16 @@ function lbNav(dir) {
   img.style.animation = 'none';
   requestAnimationFrame(() => { img.style.animation = ''; lbShow(); });
 }
+
+(() => {
+  let x0 = null;
+  document.addEventListener('touchstart', e => { if (e.target.id === 'lightbox-img') x0 = e.touches[0].clientX; }, { passive: true });
+  document.addEventListener('touchend', e => {
+    if (x0 == null) return;
+    const dx = e.changedTouches[0].clientX - x0; x0 = null;
+    if (Math.abs(dx) > 40 && lbPhotos.length > 1) lbNav((dx < 0 ? 1 : -1) * (currentLang === 'ar' ? -1 : 1));
+  }, { passive: true });
+})();
 
 function lbKeyHandler(e) {
   if (e.key === 'ArrowRight') lbNav(1);
@@ -3781,7 +3927,7 @@ const AR = {
   'Aucun résultat':'لا توجد نتائج', 'Nouveau':'جديد', 'Vérifié':'موثّق', 'En attente':'قيد المراجعة', 'Métier non défini':'مهنة غير محددة',
   'Disponible':'متاح', 'Occupé':'مشغول', 'DH':'درهم', 'heure':'ساعة', '/heure':'/ساعة', 'Contacter':'تواصل', 'Sur devis':'حسب العرض', 'avis':'رأي',
   'Aucun artisan trouvé':'لم يتم العثور على أي حرفي', 'Modifiez vos critères de recherche':'غيّر معايير البحث', 'Catégorie':'الفئة', 'Recherche':'البحث', 'Résultats pour':'نتائج البحث عن',
-  'Bonjour':'مرحباً',
+  'Bonjour':'مرحباً', 'Recommandés':'الموصى بهم', "Voir plus d'artisans":'عرض المزيد من الحرفيين', 'Voir les photos':'عرض الصور',
   // ── Fiche artisan
   'Demander un devis gratuit':'اطلب عرض سعر مجاني', 'Appeler':'اتصال', 'Votre demande de devis':'طلب عرض السعر', 'Décrivez votre besoin *':'صِف حاجتك *',
   'Téléphone *':'الهاتف *', 'Date souhaitée':'التاريخ المرغوب', 'Envoyer la demande':'إرسال الطلب', 'Annuler':'إلغاء',
@@ -4470,7 +4616,8 @@ function populateSelects() {
 // ═══════════════════════════════════════
 DB.photos = {};
 async function loadAllPhotos() {
-  const { data } = await supa.from('photos').select('artisan_id,slot_idx,data_url').order('slot_idx');
+  const { data } = await fetchAll('photos', 'id,artisan_id,slot_idx,data_url', 'id');
+  (data || []).sort((x, y) => (x.slot_idx || 0) - (y.slot_idx || 0));
   const map = {};
   (data || []).forEach(p => { const u = safeImg(p.data_url); if (u) (map[p.artisan_id] = map[p.artisan_id] || []).push(u); });
   DB.photos = map;
@@ -4481,51 +4628,68 @@ function artisanStats(id) {
   const avg = revs.length ? revs.reduce((s, r) => s + r.rating, 0) / revs.length : 0;
   return { count: revs.length, avg };
 }
+function metierEmoji(metier) {
+  const r = metier ? SMART.resolve('metier', metier) : null;
+  return r && r.cat ? (r.cat.match(/^\S+/) || ['🔧'])[0] : '🔧';
+}
+// Profils complets et actifs en premier (pour le tri « Recommandés »)
+function profileScore(a) {
+  const st = artisanStats(a.id), ph = (DB.photos[a.id] || []).length;
+  let s = 0;
+  if (a.metier) s += 3; else s -= 6;
+  if (a.city) s += 1;
+  if ((a.name || '').trim().length > 3) s += 1;
+  if (ph) s += 2 + Math.min(ph, 4) * 0.5;
+  if (safeImg(a.avatar_url)) s += 1;
+  if ((a.bio || '').trim().length > 20) s += 1;
+  if (a.verified) s += 3;
+  if (a.available) s += 1;
+  if (st.count) s += st.avg * 0.8 + Math.min(st.count, 10) * 0.3;
+  return s;
+}
 function cardHTML(a) {
   const st = artisanStats(a.id);
   const avg = st.count ? st.avg.toFixed(1) : tr('Nouveau');
   const stars = st.count ? getStars(st.avg) : '☆☆☆☆☆';
-  const skills = (a.skills || []).slice(0, 3);
   const photos = DB.photos[a.id] || [];
-  const grad = i => PHOTO_GRADIENTS[((a.id || 'x').charCodeAt(1) + i) % PHOTO_GRADIENTS.length];
-  const ph = i => photos[i]
-    ? `class="card-photo${i === 0 ? ' card-photo-main' : ''} has-img" style="background-image:url('${esc(photos[i])}')"`
-    : `class="card-photo${i === 0 ? ' card-photo-main' : ''}" style="background:${grad(i)}"`;
+  const grad = PHOTO_GRADIENTS[((a.id || 'x').charCodeAt(1)) % PHOTO_GRADIENTS.length];
+  const cover = photos[0]
+    ? `<div class="card-cover" style="background-image:url('${esc(photos[0])}')"></div>`
+    : `<div class="card-cover" style="background:${grad}"><span class="cc-emoji">${metierEmoji(a.metier)}</span></div>`;
   const av = safeImg(a.avatar_url);
+  const metier = displayName('metier', a.metier) || tr('Métier non défini');
+  const city = displayName('ville', a.city) || '';
   return `
     <div class="artisan-card" onclick="openDetail(${jsArg(a.id)})">
-      <div class="card-photos">
-        <div class="card-photos-grid">
-          <div ${ph(0)}></div>
-          <div style="display:grid;grid-template-rows:1fr 1fr">
-            <div ${ph(1)}></div>
-            <div ${ph(2)}></div>
-          </div>
-        </div>
-        <div class="card-badge ${a.verified ? 'verified' : ''}">${a.verified ? tr('🏅 Vérifié') : tr('⏳ En attente')}</div>
+      <div class="card-cover-wrap">
+        ${cover}
+        ${a.verified ? `<div class="card-badge verified">${tr('🏅 Vérifié')}</div>` : ''}
+        ${photos.length ? `<button class="card-photo-count" title="${esc(tr('Voir les photos'))}" onclick="event.stopPropagation();openArtisanPhotos(${jsArg(a.id)},0)">📷 ${photos.length}</button>` : ''}
       </div>
       <div class="card-body">
         <div class="card-header">
-          <div class="card-avatar${av ? ' has-img' : ''}"${av ? ` style="background-image:url('${esc(av)}')"` : ''}>${esc((a.name || '?')[0])}</div>
+          <div class="card-avatar${av ? ' has-img' : ''}"${av ? ` style="background-image:url('${esc(av)}')"` : ''}>${av ? '' : esc((a.name || '?')[0])}</div>
           <div>
-            <div class="card-name">${esc(a.name)}</div>
-            <div class="card-metier">${esc(displayName('metier', a.metier) || tr('Métier non défini'))}</div>
-            <div class="card-loc">📍 ${esc(displayName('ville', a.city) || '—')}</div>
+            <div class="card-name">${esc(a.name)}<span class="card-avail${a.available ? '' : ' off'}" title="${esc(tr(a.available ? 'Disponible' : 'Occupé'))}"></span></div>
+            <div class="card-sub"><span class="cs-metier">${esc(metier)}</span>${city ? ' · 📍 ' + esc(city) : ''}</div>
           </div>
         </div>
         <div class="card-rating">
           <span class="rating-stars">${stars}</span>
           <span class="rating-val">${avg}</span>
           <span class="rating-count">(${st.count} ${tr('avis')})</span>
-          ${a.available ? `<span style="margin-inline-start:auto;font-size:0.75rem;color:var(--teal);font-weight:600">${tr('✅ Disponible')}</span>` : `<span style="margin-inline-start:auto;font-size:0.75rem;color:#ccc">${tr('⛔ Occupé')}</span>`}
         </div>
-        <div class="card-tags">${skills.map(s => `<span class="ctag">${esc(s)}</span>`).join('')}</div>
         <div class="card-footer">
-          <div class="card-price">${a.rate ? esc(a.rate) + ' ' + tr('DH') : tr('Sur devis')} <span>${tr('/heure')}</span></div>
+          <div class="card-price">${a.rate ? esc(a.rate) + ' ' + tr('DH') + ` <span>${tr('/heure')}</span>` : tr('Sur devis')}</div>
           <button class="btn-contact" onclick="event.stopPropagation();openDetail(${jsArg(a.id)})">${tr('Contacter')}</button>
         </div>
       </div>
     </div>`;
+}
+// Ouvrir directement les photos d'un artisan en grand
+function openArtisanPhotos(id, idx) {
+  const ph = DB.photos[id] || [];
+  if (ph.length) openLightbox(ph, idx || 0);
 }
 
 // ═══════════════════════════════════════
