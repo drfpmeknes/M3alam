@@ -133,3 +133,20 @@ Protections des devis : le client ne peut que créer ou annuler sa demande ;
 l'artisan ne peut changer que le statut et sa réponse (pas la description) ;
 un artisan ne peut pas se demander un devis à lui-même ; 10 demandes par heure
 maximum par client.
+
+---
+
+# Garder la base éveillée
+
+Le plan gratuit de Supabase met le projet en pause après **7 jours sans activité**.
+Le fichier `.github/workflows/supabase-reveil.yml` interroge la base **chaque lundi et
+jeudi** (fonction publique `public_stats`, en lecture seule) : la base ne reste
+donc jamais plus de 4 jours sans activité.
+
+- **Tester à la main** : GitHub → onglet *Actions* → « Réveil Supabase » → *Run workflow*.
+- **Si l'appel échoue** (base en pause ou en panne), GitHub envoie un e-mail au
+  propriétaire du dépôt. Il faut alors ouvrir le tableau de bord Supabase et cliquer
+  sur *Restore project*.
+- **Limite de GitHub** : sur un dépôt public sans aucun commit pendant 60 jours,
+  GitHub désactive les tâches planifiées et prévient par e-mail. Il suffit alors de
+  cliquer sur *Enable workflow* dans l'onglet *Actions*.
