@@ -1430,6 +1430,23 @@ html[dir=rtl] .toast { right:auto; left:30px; }
 @media(max-width:768px){ .detail-hero.has-photos { height:240px; } }
 html[dir=rtl] .card-photo-count { inset-inline-end:auto; left:10px; }
 .lightbox-img { touch-action:pan-y; user-select:none; }
+
+/* ── Image du métier (cartes sans photo) ── */
+.card-cover-icon { background-blend-mode:normal; }
+.card-cover-icon::before {
+  content:''; position:absolute; inset:0;
+  background:radial-gradient(circle at 20% 15%, rgba(255,255,255,.22) 0 18%, transparent 19%),
+             radial-gradient(circle at 85% 90%, rgba(255,255,255,.14) 0 24%, transparent 25%);
+}
+.card-cover-icon .cc-emoji {
+  position:relative; width:92px; height:92px; border-radius:50%;
+  display:flex; align-items:center; justify-content:center;
+  background:rgba(255,255,255,.22); box-shadow:inset 0 0 0 2px rgba(255,255,255,.35);
+  font-size:3rem; opacity:1; backdrop-filter:blur(2px);
+}
+.dph-icon { display:flex; align-items:center; justify-content:flex-end; padding-inline-end:48px; font-size:5rem; }
+.dph-icon span { opacity:.55; filter:drop-shadow(0 6px 14px rgba(0,0,0,.25)); }
+@media(max-width:768px){ .card-cover-icon .cc-emoji { width:68px; height:68px; font-size:2.2rem; } }
 </style>
 </head>
 <body>
@@ -2712,7 +2729,12 @@ const PHOTO_GRADIENTS = [
   'linear-gradient(135deg,#D4A853,#F0C878)',
   'linear-gradient(135deg,#3D2B1F,#6B4C3B)',
   'linear-gradient(135deg,#3DAD9C,#2A7B6F)',
+  'linear-gradient(135deg,#8B4513,#D4A853)',
+  'linear-gradient(135deg,#1F4E5F,#3DAD9C)',
 ];
+// Couleur stable propre à chaque artisan (calculée sur tout l'identifiant)
+function idHash(id) { let h = 0; for (const c of String(id || 'x')) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h; }
+function artisanGradient(id, i) { return PHOTO_GRADIENTS[(idHash(id) + (i || 0)) % PHOTO_GRADIENTS.length]; }
 
 // ═══════════════════════════════════════
 //  STATE
@@ -3306,7 +3328,7 @@ function openDetail(id, keepState){
     ['🎖️','Expérience',tr(a.exp)||'—'],
     ['💰','Tarif',a.rate?(a.rate+' '+tr('DH/h')):tr('Sur devis')],
     ['📞','Téléphone',a.phone||'—'],
-    ['✅','Statut',tr(a.available?'Disponible':'Actuellement occupé')],
+    [a.available?'✅':'⛔','Statut',tr(a.available?'Disponible':'Actuellement occupé')],
     ['🏅','Vérification',tr(a.verified?'Artisan vérifié':'En attente')],
   ].map(([ic,lb,v])=>`<div class="dil-item"><span class="dil-icon">${ic}</span><div><div class="dil-val">${esc(v)}</div><div class="dil-lbl">${lb}</div></div></div>`).join('');
 
@@ -3341,7 +3363,9 @@ function openDetail(id, keepState){
       hero.insertAdjacentHTML('beforeend', `<button class="detail-all-photos" onclick="openLightbox(window._lbCurrentPhotos,0)">📷 ${tr('Voir les photos')} (${real.length})</button>`);
     } else {
       bg.className='detail-photos-bg';
-      bg.innerHTML=[0,1].map(i=>`<div class="dph" style="background:${PHOTO_GRADIENTS[(id.charCodeAt(1)+i)%PHOTO_GRADIENTS.length]}"></div>`).join('');
+      const mv = metierVisual(a.metier, id);
+      bg.innerHTML=`<div class="dph dph-icon" style="background:${mv.bg}"><span>${mv.icon}</span></div>`;
+      bg.className='detail-photos-bg n1';
     }
     // Thumbnails — toutes les photos (jusqu'à 8)
     window._lbCurrentPhotos = real;
@@ -4628,6 +4652,69 @@ function artisanStats(id) {
   const avg = revs.length ? revs.reduce((s, r) => s + r.rating, 0) / revs.length : 0;
   return { count: revs.length, avg };
 }
+
+// ═══════════════════════════════════════
+//  IMAGE PAR MÉTIER (cartes sans photo)
+// ═══════════════════════════════════════
+const METIER_ICONS = {
+  'Maçon':'🧱','Carreleur':'🔳','Plâtrier':'🪣','Coffreur':'🪵','Ferrailleur':'⛓️','Terrassier':'🚜','Étanchéiste':'💧','Façadier':'🏢','Démolisseur':'🔨',
+  'Électricien':'💡','Électricien industriel':'⚡','Technicien solaire / Photovoltaïque':'☀️','Technicien groupe électrogène':'🔋','Domoticien':'📲',
+  'Plombier':'🚿','Chauffagiste':'🔥','Installateur sanitaire':'🚽','Technicien chauffe-eau solaire':'☀️','Plombier-chauffagiste':'🚿',
+  'Peintre':'🎨','Menuisier bois':'🪚','Menuisier aluminium':'🪟','Menuisier PVC':'🪟','Parqueteur':'🪵','Plaquiste':'📏','Staffeur / Gypserie':'🏛️','Mosaïste / Zellige':'🔷',"Decorateur d'intérieur":'🛋️','Tapissier':'🪑',
+  'Technicien climatisation':'❄️','Frigoriste':'🧊','Technicien VMC':'🌬️','Technicien pompe à chaleur':'♨️',
+  'Serrurier':'🔑','Installateur alarme':'🚨','Technicien vidéosurveillance':'📹','Installateur portail automatique':'🚧','Vitrier':'🪟',
+  'Jardinier':'🌿','Paysagiste':'🌳','Pisciniste':'🏊','Fontainier':'⛲','Élagueur / Arboriste':'🌲',
+  'Couvreur':'🏠','Zingueur':'🏠','Étanchéiste toiture':'💧','Charpentier':'🪓',
+  'Agent de nettoyage':'🧹','Laveur de vitres':'🧽','Nettoyage après travaux':'🧹','Désinfection / Dératisation':'🧴','Entretien piscine':'🏊',
+  'Déménageur':'📦','Transporteur':'🚚','Livreur':'🛵','Chauffeur':'🚗',
+  'Technicien informatique':'💻','Réparateur téléphones':'📱','Installateur réseau':'🌐','Technicien vidéoprojecteur':'📽️','Réparateur électroménager':'🔌',
+  'Cuisinier à domicile':'🍲','Pâtissier':'🍰','Traiteur':'🍽️','Chef cuisinier':'👨‍🍳',
+  'Couturier / Tailleur':'🧵','Brodeur':'🪡','Cordonnier':'👞',
+  'Mécanicien automobile':'🔧','Carrossier':'🚗','Électricien auto':'🔋','Pneumaticien':'⚙️','Laveur de voitures':'🧽',
+  'Coiffeur à domicile':'💇','Esthéticienne':'💅','Masseur':'💆','Aide-soignant':'🩺',"Garde d'enfants":'🧸','Aide à domicile personne âgée':'🤝',
+  'Architecte':'📐','Géomètre':'🗺️','Ingénieur BTP':'🏗️','Dessinateur bâtiment':'✏️','Conducteur de travaux':'👷','Métreur':'📏',
+};
+// Métiers ajoutés par l'admin ou saisis librement : reconnus par mots-clés
+const METIER_ICON_RULES = [
+  [/immobili|agence/, '🏘️', 'Ingénierie & Architecture'], [/\bdj\b|disc.?jockey|musique|musicien|orchestre/, '🎧', 'Mode & Couture'],
+  [/photo|video|camera/, '📸', 'Informatique & Tech'], [/soud|forgeron|metall|fer forge|ferronn/, '🔥', 'Bâtiment & Travaux'],
+  [/menuis|ebenist/, '🪚', 'Finitions & Décoration'], [/peint/, '🎨', 'Finitions & Décoration'], [/plomb|sanitaire/, '🚿', 'Plomberie & Sanitaire'],
+  [/electri/, '💡', 'Électricité & Énergie'], [/clim|froid|frigo/, '❄️', 'Climatisation & Froid'], [/jardin|paysag/, '🌿', 'Espaces verts & Extérieurs'],
+  [/macon|beton|batiment/, '🧱', 'Bâtiment & Travaux'], [/nettoy|menage|proprete/, '🧹', 'Entretien & Nettoyage'],
+  [/mecani|garage|moto/, '🔧', 'Auto & Moto'], [/informati|ordinateur|\bweb\b|reseau/, '💻', 'Informatique & Tech'],
+  [/telephon|smartphone/, '📱', 'Informatique & Tech'], [/cuisin|traiteur|\bchef\b/, '🍲', 'Cuisine & Alimentation'],
+  [/patiss|boulang/, '🍰', 'Cuisine & Alimentation'], [/coutur|tailleur/, '🧵', 'Mode & Couture'], [/coiff|barbier/, '💇', 'Santé & Bien-être'],
+  [/esthet|beaute|maquill/, '💅', 'Santé & Bien-être'], [/demenag|transport|camion/, '🚚', 'Transport & Déménagement'],
+  [/serrur/, '🔑', 'Sécurité & Serrurerie'], [/vitr|verre|miroir/, '🪟', 'Sécurité & Serrurerie'], [/carrel|zellig|mosai/, '🔳', 'Finitions & Décoration'],
+  [/toit|couvr/, '🏠', 'Couverture & Toiture'], [/archit/, '📐', 'Ingénierie & Architecture'], [/enfant|nounou/, '🧸', 'Santé & Bien-être'],
+  [/sante|soin|infirm/, '🩺', 'Santé & Bien-être'], [/fete|evenement|mariage/, '🎉', 'Mode & Couture'], [/tapiss|rideau/, '🪑', 'Finitions & Décoration'],
+  [/piscin/, '🏊', 'Espaces verts & Extérieurs'],
+];
+const CATEGORY_COLORS = {
+  'Bâtiment & Travaux':['#8B5A3C','#C8845A'], 'Électricité & Énergie':['#D69A00','#F5C842'], 'Plomberie & Sanitaire':['#1E6FA8','#4BA3D9'],
+  'Finitions & Décoration':['#B5652E','#E39B5B'], 'Climatisation & Froid':['#2F86B0','#86CDEB'], 'Sécurité & Serrurerie':['#3D3D4E','#6E6E86'],
+  'Espaces verts & Extérieurs':['#2E7D32','#6DBB70'], 'Couverture & Toiture':['#7A3E2B','#B5654A'], 'Entretien & Nettoyage':['#00838F','#4DD0E1'],
+  'Transport & Déménagement':['#D9573A','#F4A261'], 'Informatique & Tech':['#3949AB','#7986CB'], 'Cuisine & Alimentation':['#C24E00','#F39C12'],
+  'Mode & Couture':['#AD1457','#E86A98'], 'Auto & Moto':['#455A64','#80969F'], 'Santé & Bien-être':['#00897B','#4DB6AC'],
+  'Ingénierie & Architecture':['#5D4037','#A1887F'],
+};
+const _visualCache = {};
+function metierVisual(metier, id) {
+  const key = (metier || '') + '|' + (metier ? '' : id);
+  if (_visualCache[key]) return _visualCache[key];
+  const n = SMART.norm(metier || '');
+  const sure = metier ? SMART.resolve('metier', metier, 85) : null;      // métier reconnu presque à coup sûr
+  const rule = n ? METIER_ICON_RULES.find(([re]) => re.test(n)) : null; // mot-clé dans le nom
+  const near = metier ? SMART.resolve('metier', metier, 60) : null;      // rapprochement approximatif
+  let icon, cat;
+  if (sure && METIER_ICONS[sure.fr]) { icon = METIER_ICONS[sure.fr]; cat = sure.cat; }
+  else if (rule) { icon = rule[1]; cat = rule[2]; }
+  else if (near) { icon = METIER_ICONS[near.fr] || (near.cat || '').split(' ')[0]; cat = near.cat; }
+  const col = CATEGORY_COLORS[String(cat || '').replace(/^\S+\s+/, '')] || CATEGORY_COLORS[cat];
+  const bg = col ? `linear-gradient(135deg,${col[0]},${col[1]})` : artisanGradient(id);
+  return (_visualCache[key] = { icon: icon || '🛠️', bg });
+}
+
 function metierEmoji(metier) {
   const r = metier ? SMART.resolve('metier', metier) : null;
   return r && r.cat ? (r.cat.match(/^\S+/) || ['🔧'])[0] : '🔧';
@@ -4652,10 +4739,10 @@ function cardHTML(a) {
   const avg = st.count ? st.avg.toFixed(1) : tr('Nouveau');
   const stars = st.count ? getStars(st.avg) : '☆☆☆☆☆';
   const photos = DB.photos[a.id] || [];
-  const grad = PHOTO_GRADIENTS[((a.id || 'x').charCodeAt(1)) % PHOTO_GRADIENTS.length];
+  const mv = metierVisual(a.metier, a.id);
   const cover = photos[0]
     ? `<div class="card-cover" style="background-image:url('${esc(photos[0])}')"></div>`
-    : `<div class="card-cover" style="background:${grad}"><span class="cc-emoji">${metierEmoji(a.metier)}</span></div>`;
+    : `<div class="card-cover card-cover-icon" style="background:${mv.bg}"><span class="cc-emoji">${mv.icon}</span></div>`;
   const av = safeImg(a.avatar_url);
   const metier = displayName('metier', a.metier) || tr('Métier non défini');
   const city = displayName('ville', a.city) || '';
