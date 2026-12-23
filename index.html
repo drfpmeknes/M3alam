@@ -3,6 +3,29 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Trouvez un artisan qualifié près de chez vous au Maroc : plombier, électricien, peintre, menuisier… Photos de réalisations, avis clients et devis gratuit.">
+<meta name="theme-color" content="#3D2B1F">
+<link rel="canonical" href="https://drfpmeknes.github.io/M3alam/">
+<!-- Aperçu affiché quand on partage un lien M3alam (WhatsApp, Facebook, Messenger…) -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="M3alam">
+<meta property="og:title" content="M3alam — Trouvez l'artisan qualifié près de chez vous">
+<meta property="og:description" content="Plombier, électricien, peintre, menuisier… Photos de réalisations, avis clients et devis gratuit, partout au Maroc.">
+<meta property="og:url" content="https://drfpmeknes.github.io/M3alam/">
+<meta property="og:image" content="https://drfpmeknes.github.io/M3alam/assets/og-image.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="M3alam, la plateforme des artisans du Maroc">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:locale:alternate" content="ar_MA">
+<meta name="twitter:card" content="summary_large_image">
+<!-- Icônes (onglet du navigateur, écran d'accueil du téléphone) -->
+<link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="assets/icon-192.png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-title" content="M3alam">
 <title>M3alam — Trouvez l'Artisan Parfait</title>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:wght@300;400;500;600;700&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
@@ -1487,6 +1510,78 @@ html[dir=rtl] .card-photo-count { inset-inline-end:auto; left:10px; }
   #page-admin [style*="grid-template-columns:1fr 1fr"], #page-admin [style*="grid-template-columns:2fr"] { grid-template-columns:1fr !important; }
   #page-admin .stats-kpi-card { min-width:0; padding:14px !important; }
 }
+
+/* ═══ PARTAGE · FAVORIS · WHATSAPP · ARTISANS SIMILAIRES ═══ */
+.detail-close { right:auto; inset-inline-end:16px; }
+.card-badge { left:auto; inset-inline-start:12px; }
+.detail-hero-actions { position:absolute; top:16px; inset-inline-end:60px; z-index:3; display:flex; gap:8px; }
+.dh-btn { width:36px; height:36px; border-radius:50%; border:none; padding:0; cursor:pointer; color:#fff;
+  background:rgba(0,0,0,.4); backdrop-filter:blur(8px); display:flex; align-items:center; justify-content:center; transition:background .2s, color .2s; }
+.dh-btn:hover { background:rgba(0,0,0,.6); }
+.dh-btn svg, .card-fav svg { width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+.card-fav { position:absolute; top:10px; inset-inline-end:10px; z-index:2; width:34px; height:34px; border-radius:50%; border:none; padding:0;
+  background:rgba(255,255,255,.92); color:var(--earth2); display:flex; align-items:center; justify-content:center; cursor:pointer; box-shadow:0 2px 10px rgba(0,0,0,.15); }
+.card-fav.fav-on, .dh-btn.fav-on { color:#E0245E; }
+.card-fav.fav-on svg, .dh-btn.fav-on svg { fill:currentColor; }
+.dh-btn.fav-on { background:rgba(255,255,255,.92); }
+.fav-pop { animation:favPop .35s ease; }
+@keyframes favPop { 40% { transform:scale(1.28); } 100% { transform:scale(1); } }
+.btn-wa { display:inline-flex; align-items:center; justify-content:center; gap:6px; padding:15px 22px; border-radius:14px; background:#25D366; color:#fff; font-weight:700; text-decoration:none; transition:filter .2s; }
+.btn-wa:hover { filter:brightness(1.06); }
+@media(max-width:600px){
+  .detail-cta-row .btn-quote { flex:1 1 100%; }
+  .detail-cta-row .btn-wa, .detail-cta-row .btn-call { flex:1 1 0; padding:13px 12px; white-space:nowrap; }
+}
+.detail-busy { background:#fff4ec; border:1px solid #f6d9c4; color:var(--earth2); border-radius:12px; padding:10px 14px; font-size:.86rem; margin:-8px 0 18px; line-height:1.5; }
+.detail-busy a { color:var(--clay); font-weight:700; }
+.quote-sent { background:#eefaf7; border:1.5px solid #bfe8df; border-radius:18px; padding:20px; margin-bottom:24px; animation:fadeIn .25s; }
+.qs-title { font-weight:800; color:var(--teal); font-size:1.05rem; margin-bottom:6px; }
+.qs-text { font-size:.9rem; color:#4a5a57; line-height:1.5; margin-bottom:10px; }
+.qs-actions { display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-top:4px; }
+.qs-actions .btn-wa { padding:12px 18px; }
+#review-section.review-highlight { animation:reviewGlow 2.6s ease; border-radius:16px; }
+@keyframes reviewGlow { 0%,65% { box-shadow:0 0 0 6px rgba(212,168,83,.5); background:#fffaf0; } 100% { box-shadow:0 0 0 0 rgba(212,168,83,0); } }
+.detail-similar { margin-top:28px; padding-top:22px; border-top:1px solid #f5f0ea; }
+.sim-row { display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:12px; }
+.sim-card { display:flex; flex-direction:column; text-align:start; background:#fff; border:1px solid #f0e8de; border-radius:14px; overflow:hidden; padding:0; cursor:pointer; font-family:inherit; transition:transform .2s, box-shadow .2s; }
+.sim-card:hover { transform:translateY(-2px); box-shadow:0 8px 22px var(--shadow); }
+.sim-cover { height:84px; background-size:cover; background-position:center; display:flex; align-items:center; justify-content:center; font-size:2rem; }
+.sim-body { padding:10px 12px 12px; display:flex; flex-direction:column; gap:2px; }
+.sim-name { font-weight:700; color:var(--earth); font-size:.88rem; }
+.sim-sub { color:#8a7a6d; font-size:.76rem; }
+.sim-rate { color:#B8892F; font-size:.76rem; font-weight:700; }
+@media(max-width:600px){ .sim-row { grid-template-columns:1fr 1fr; } }
+/* Fenêtre « Partager » */
+.share-box { text-align:center; }
+.share-title { font-weight:800; color:var(--earth); font-size:1.05rem; }
+.share-name { color:#8a7a6d; font-size:.88rem; margin:4px 0 16px; }
+.share-actions { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-bottom:14px; }
+.share-opt { display:flex; flex-direction:column; align-items:center; gap:6px; padding:12px 6px; border-radius:14px; border:1px solid #f0e8de; background:#fdf9f5; color:var(--earth); font:600 .8rem 'DM Sans',sans-serif; text-decoration:none; cursor:pointer; }
+.share-opt span { font-size:1.5rem; line-height:1; }
+.share-opt.wa { background:#e9f9ef; border-color:#bfeccf; }
+.share-opt.fb { background:#eaf1fe; border-color:#c9dafc; }
+.share-link { width:100%; padding:10px 12px; border:1.5px solid #eee; border-radius:10px; font:400 .82rem 'DM Sans',sans-serif; color:#666; margin-bottom:14px; direction:ltr; text-align:left; }
+/* Espace artisan : page publique et progression du profil */
+.mypage-card { background:linear-gradient(135deg,#3D2B1F,#6B4C3B); color:#fff; border-radius:20px; padding:24px; margin-bottom:22px; box-shadow:0 8px 30px rgba(61,43,31,.25); }
+.mp-title { font-family:'Playfair Display',serif; font-size:1.2rem; font-weight:700; }
+.mp-sub { font-size:.85rem; color:rgba(255,255,255,.78); margin-top:4px; line-height:1.5; }
+.mp-link-row { display:flex; gap:8px; margin:16px 0 12px; }
+.mp-link { flex:1; min-width:0; padding:10px 12px; border-radius:10px; border:1px solid rgba(255,255,255,.25); background:rgba(255,255,255,.1); color:#fff; font:400 .82rem 'DM Sans',sans-serif; direction:ltr; }
+.mp-actions { display:flex; gap:10px; flex-wrap:wrap; }
+.mp-btn { display:inline-flex; align-items:center; justify-content:center; gap:6px; border:none; border-radius:12px; padding:10px 16px; font:600 .85rem 'DM Sans',sans-serif; cursor:pointer; text-decoration:none; background:rgba(255,255,255,.14); color:#fff; white-space:nowrap; }
+.mp-btn:hover { background:rgba(255,255,255,.24); }
+.mp-btn.wa { background:#25D366; }
+.mp-btn.gold { background:var(--gold); color:var(--earth); }
+.mp-review { margin-top:16px; padding-top:16px; border-top:1px solid rgba(255,255,255,.15); display:flex; gap:14px; align-items:center; justify-content:space-between; flex-wrap:wrap; }
+.mp-review-title { font-weight:700; }
+.pc-head { display:flex; justify-content:space-between; align-items:baseline; font-size:.85rem; color:#8a7a6d; margin-bottom:6px; }
+.pc-head b { color:var(--earth); font-size:1rem; }
+.pc-bar { height:10px; border-radius:6px; background:#f1ebe4; overflow:hidden; margin-bottom:18px; }
+.pc-fill { height:100%; width:0; border-radius:6px; background:linear-gradient(90deg,var(--clay),var(--gold)); transition:width .6s ease; }
+.pc-fill.full { background:linear-gradient(90deg,var(--teal),#3DAD9C); }
+.check-row { cursor:pointer; border-radius:8px; padding:2px 4px; margin:0 -4px; }
+.check-row:hover { background:#fdf8f2; }
+@media(max-width:600px){ .mp-btn { flex:1; } .mp-review .mp-btn { width:100%; } }
 </style>
 </head>
 <body>
@@ -1665,7 +1760,7 @@ html[dir=rtl] .card-photo-count { inset-inline-end:auto; left:10px; }
       <div class="auth-sep">ou</div>
       <p style="text-align:center;font-size:0.82rem;color:#aaa">
         Pas encore de compte ?
-        <a href="#" onclick="switchAuthTab('register',document.querySelectorAll('.auth-tab')[1])" style="color:var(--clay);font-weight:600">S'inscrire gratuitement</a>
+        <a href="#" onclick="event.preventDefault();switchAuthTab('register',document.querySelectorAll('.auth-tab')[1])" style="color:var(--clay);font-weight:600">S'inscrire gratuitement</a>
       </p>
     </div>
 
@@ -1747,20 +1842,45 @@ html[dir=rtl] .card-photo-count { inset-inline-end:auto; left:10px; }
         <div class="stat-card"><div class="sc-icon">⭐</div><div class="sc-val" id="artisan-rating-stat">—</div><div class="sc-lbl">Note moyenne</div></div>
         <div class="stat-card"><div class="sc-icon">💬</div><div class="sc-val" id="artisan-reviews-count">0</div><div class="sc-lbl">Avis reçus</div></div>
       </div>
+      <div class="mypage-card" id="mypage-card">
+        <div class="mp-title">🔗 Votre page M3alam</div>
+        <div class="mp-sub">Envoyez ce lien à vos clients : ils verront vos réalisations, vos avis et pourront vous demander un devis.</div>
+        <div class="mp-link-row">
+          <input class="mp-link" id="mypage-link" readonly onclick="this.select()">
+          <button type="button" class="mp-btn" onclick="copyText(document.getElementById('mypage-link').value,'mypage-link')">📋 Copier</button>
+        </div>
+        <div class="mp-actions">
+          <a class="mp-btn wa" id="mypage-wa" href="#" target="_blank" rel="noopener">💬 Partager sur WhatsApp</a>
+          <button type="button" class="mp-btn" onclick="previewMyPage()">👁️ Voir ma page</button>
+        </div>
+        <div class="mp-review">
+          <div>
+            <div class="mp-review-title">⭐ Demandez un avis à vos clients satisfaits</div>
+            <div class="mp-sub">Les avis rassurent les nouveaux clients et font monter votre profil dans les résultats.</div>
+          </div>
+          <a class="mp-btn gold" id="mypage-review" href="#" target="_blank" rel="noopener">⭐ Demander un avis</a>
+        </div>
+      </div>
       <div style="background:white;border-radius:20px;padding:28px;box-shadow:0 2px 20px var(--shadow)">
         <div style="font-family:'Playfair Display',serif;font-size:1.2rem;font-weight:700;color:var(--earth);margin-bottom:16px">✅ Complétez votre profil</div>
-        <div style="font-size:0.85rem;color:#999;margin-bottom:20px">Un profil complet attire 3x plus de clients</div>
+        <div style="font-size:0.85rem;color:#999;margin-bottom:16px">Un profil complet attire 3x plus de clients</div>
+        <div class="pc-head"><span>Profil complété</span><b id="pc-num">0 %</b></div>
+        <div class="pc-bar"><div class="pc-fill" id="pc-fill"></div></div>
         <div style="display:flex;flex-direction:column;gap:10px">
-          <div style="display:flex;align-items:center;gap:12px;font-size:0.9rem" id="check-avatar">
+          <div style="display:flex;align-items:center;gap:12px;font-size:0.9rem" id="check-avatar" class="check-row" onclick="goArtisanSection('profile')">
             <span style="font-size:1.1rem" id="check-avatar-icon">○</span><span id="check-avatar-label" style="color:#bbb">Photo de profil</span></div>
-          <div style="display:flex;align-items:center;gap:12px;font-size:0.9rem" id="check-info">
+          <div style="display:flex;align-items:center;gap:12px;font-size:0.9rem" id="check-info" class="check-row" onclick="goArtisanSection('profile')">
             <span style="font-size:1.1rem" id="check-info-icon">○</span><span id="check-info-label" style="color:#bbb">Informations de base (nom, métier, ville)</span></div>
-          <div style="display:flex;align-items:center;gap:12px;font-size:0.9rem" id="check-bio">
+          <div style="display:flex;align-items:center;gap:12px;font-size:0.9rem" id="check-bio" class="check-row" onclick="goArtisanSection('profile')">
             <span style="font-size:1.1rem" id="check-bio-icon">○</span><span id="check-bio-label" style="color:#bbb">Description détaillée</span></div>
-          <div style="display:flex;align-items:center;gap:12px;font-size:0.9rem" id="check-photos">
+          <div style="display:flex;align-items:center;gap:12px;font-size:0.9rem" id="check-photos" class="check-row" onclick="goArtisanSection('photos')">
             <span style="font-size:1.1rem" id="check-photos-icon">○</span><span id="check-photos-label" style="color:#bbb">Photos de réalisations (0/8)</span></div>
+          <div style="display:flex;align-items:center;gap:12px;font-size:0.9rem" id="check-contact" class="check-row" onclick="goArtisanSection('profile')">
+            <span style="font-size:1.1rem" id="check-contact-icon">○</span><span id="check-contact-label" style="color:#bbb">Téléphone ou WhatsApp</span></div>
+          <div style="display:flex;align-items:center;gap:12px;font-size:0.9rem" id="check-skills" class="check-row" onclick="goArtisanSection('profile')">
+            <span style="font-size:1.1rem" id="check-skills-icon">○</span><span id="check-skills-label" style="color:#bbb">Spécialités sélectionnées</span></div>
         </div>
-        <button class="btn-save-profile" style="margin-top:16px;padding:10px 24px;font-size:0.85rem" onclick="showArtisanSection('profile',null)">Compléter mon profil →</button>
+        <button class="btn-save-profile" style="margin-top:16px;padding:10px 24px;font-size:0.85rem" onclick="goArtisanSection('profile')">Compléter mon profil →</button>
       </div>
     </div>
 
@@ -1890,7 +2010,7 @@ html[dir=rtl] .card-photo-count { inset-inline-end:auto; left:10px; }
 ══════════════════════════════════ -->
 <div class="page" id="page-user">
   <nav class="user-nav">
-    <div class="logo" style="color:var(--clay);cursor:pointer" onclick="showPage('landing')">M3<span style="color:var(--gold)">alam</span></div>
+    <div class="logo" style="color:var(--clay);cursor:pointer" onclick="goHome()">M3<span style="color:var(--gold)">alam</span></div>
     <div class="user-nav-actions">
       <button class="lang-btn dark" onclick="toggleLang()" data-lang-btn>عربي</button>
       <span style="font-size:0.85rem;color:#999" id="user-greeting"></span>
@@ -1934,6 +2054,7 @@ html[dir=rtl] .card-photo-count { inset-inline-end:auto; left:10px; }
   <div class="filters-bar">
     <span class="filter-label">Filtrer :</span>
     <button class="filter-chip active" onclick="setFilter('all',this)">Tous</button>
+    <button class="filter-chip" onclick="setFilter('favs',this)">❤️ Favoris<span id="fav-count"></span></button>
     <button class="filter-chip" onclick="setFilter('top',this)">⭐ Mieux notés</button>
     <button class="filter-chip" onclick="setFilter('available',this)">✅ Disponibles</button>
     <button class="filter-chip" onclick="setFilter('cheap',this)">💰 Moins chers</button>
@@ -1963,6 +2084,10 @@ html[dir=rtl] .card-photo-count { inset-inline-end:auto; left:10px; }
     <div class="detail-hero">
       <div class="detail-photos-bg" id="detail-photos-bg"></div>
       <button class="detail-close" onclick="closeDetail()">✕</button>
+      <div class="detail-hero-actions">
+        <button type="button" class="dh-btn" id="detail-fav" data-fav="" title="Ajouter aux favoris" onclick="toggleFav(this.dataset.fav,this)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.2-4.4-9.2-8.8C1.3 8.3 3.2 4.6 6.7 4.6c2 0 3.5 1.1 5.3 3.1 1.8-2 3.3-3.1 5.3-3.1 3.5 0 5.4 3.7 3.9 7.1-2 4.4-9.2 8.8-9.2 8.8z"/></svg></button>
+        <button type="button" class="dh-btn" id="detail-share" title="Partager ce profil" onclick="shareArtisan(currentDetailArtisan && currentDetailArtisan.id)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg></button>
+      </div>
       <div class="detail-identity">
         <div class="detail-avatar" id="detail-avatar">H</div>
         <div>
@@ -1974,8 +2099,10 @@ html[dir=rtl] .card-photo-count { inset-inline-end:auto; left:10px; }
     <div class="detail-body">
       <div class="detail-cta-row">
         <button class="btn-quote" onclick="openQuoteForm()">📩 Demander un devis gratuit</button>
+        <a class="btn-wa" id="detail-wa" href="#" target="_blank" rel="noopener" style="display:none">💬 WhatsApp</a>
         <a class="btn-call" id="detail-call" href="#" style="display:none">📞 Appeler</a>
       </div>
+      <div class="detail-busy" id="detail-busy" style="display:none">⛔ Cet artisan est actuellement occupé. <a href="#" onclick="event.preventDefault();scrollToSimilar()">Voir des artisans similaires</a></div>
       <div class="quote-form" id="quote-form">
         <div class="detail-section-title">Votre demande de devis</div>
         <div class="field"><label>Décrivez votre besoin *</label>
@@ -1989,6 +2116,15 @@ html[dir=rtl] .card-photo-count { inset-inline-end:auto; left:10px; }
         <div style="display:flex;gap:10px;flex-wrap:wrap">
           <button class="btn-send-review" onclick="submitQuote()">Envoyer la demande</button>
           <button class="btn-ghost" style="margin-top:8px" onclick="closeQuoteForm()">Annuler</button>
+        </div>
+      </div>
+      <div class="quote-sent" id="quote-sent" style="display:none">
+        <div class="qs-title">✅ Demande envoyée !</div>
+        <div class="qs-text">L'artisan la verra dans son espace M3alam et vous recontactera.</div>
+        <div class="qs-text" id="quote-sent-hint">Pour une réponse plus rapide, prévenez-le aussi sur WhatsApp :</div>
+        <div class="qs-actions">
+          <a class="btn-wa" id="quote-sent-wa" href="#" target="_blank" rel="noopener">💬 Prévenir l'artisan sur WhatsApp</a>
+          <button type="button" class="btn-ghost" onclick="hideQuoteSent()">Fermer</button>
         </div>
       </div>
       <div class="detail-grid">
@@ -2012,7 +2148,7 @@ html[dir=rtl] .card-photo-count { inset-inline-end:auto; left:10px; }
         <div class="detail-photos-row" id="detail-photos-row"></div>
       </div>
 
-      <div style="margin-top:28px;padding-top:24px;border-top:1px solid #f5f0ea">
+      <div id="review-section" style="margin-top:28px;padding-top:24px;border-top:1px solid #f5f0ea">
         <div class="detail-section-title">Laisser un avis</div>
         <div class="star-input" id="star-input">
           <button class="star-btn" onclick="setReviewStar(1)">★</button>
@@ -2028,6 +2164,11 @@ html[dir=rtl] .card-photo-count { inset-inline-end:auto; left:10px; }
       <div style="margin-top:24px">
         <div class="detail-section-title">Avis clients</div>
         <div id="detail-reviews-list"></div>
+      </div>
+
+      <div class="detail-similar" id="detail-similar-wrap" style="display:none">
+        <div class="detail-section-title">Artisans similaires</div>
+        <div class="sim-row" id="detail-similar"></div>
       </div>
     </div>
   </div>
@@ -2242,6 +2383,19 @@ html[dir=rtl] .card-photo-count { inset-inline-end:auto; left:10px; }
 
 <!-- Supabase via fetch direct - pas de SDK -->
 <!-- FENÊTRE DE CONFIRMATION (fonctionne aussi dans l'application Android) -->
+<div class="ask-modal" id="share-modal" onclick="if(event.target===this)closeShare()">
+  <div class="ask-box share-box" role="dialog" aria-modal="true">
+    <div class="share-title">Partager ce profil</div>
+    <div class="share-name" id="share-name" data-no-tr></div>
+    <div class="share-actions">
+      <a class="share-opt wa" id="share-wa" href="#" target="_blank" rel="noopener" onclick="setTimeout(()=>closeShare(),400)"><span>💬</span>WhatsApp</a>
+      <a class="share-opt fb" id="share-fb" href="#" target="_blank" rel="noopener" onclick="setTimeout(()=>closeShare(),400)"><span>📘</span>Facebook</a>
+      <button type="button" class="share-opt" onclick="copyText(document.getElementById('share-link').value,'share-link')"><span>📋</span>Copier le lien</button>
+    </div>
+    <input class="share-link" id="share-link" readonly onclick="this.select()">
+    <div class="ask-actions"><button type="button" class="ask-cancel" onclick="closeShare()">Fermer</button></div>
+  </div>
+</div>
 <div class="ask-modal" id="ask-modal">
   <div class="ask-box" role="dialog" aria-modal="true">
     <div class="ask-msg" id="ask-msg"></div>
@@ -2819,7 +2973,9 @@ let artisanPhotos = ['','','','','','','',''];
 //  AUTH
 // ═══════════════════════════════════════
 function openAuth(mode) {
+  saveReturnContext();
   document.getElementById('auth-modal').classList.add('open');
+  navOpen('auth');
   if (mode === 'register' || mode === 'register-artisan') {
     switchAuthTab('register', document.querySelectorAll('.auth-tab')[1]);
     if (mode === 'register-artisan') selectRole('artisan');
@@ -2827,7 +2983,11 @@ function openAuth(mode) {
     switchAuthTab('login', document.querySelectorAll('.auth-tab')[0]);
   }
 }
-function closeAuth() { document.getElementById('auth-modal').classList.remove('open'); showSignupSent(''); }
+function closeAuth(fromNav) {
+  const m = document.getElementById('auth-modal'), was = m.classList.contains('open');
+  m.classList.remove('open'); showSignupSent('');
+  if (was && fromNav !== true) navClose('auth');
+}
 function switchAuthTab(tab, el) {
   document.querySelectorAll('.auth-tab').forEach(t=>t.classList.remove('active'));
   el.classList.add('active');
@@ -3049,7 +3209,7 @@ async function resendConfirmation() {
 async function consumeAuthRedirect() {
   if (!location.hash || location.hash.indexOf('access_token=') < 0) return;
   const h = new URLSearchParams(location.hash.slice(1));
-  history.replaceState(null, '', location.pathname + location.search);
+  history.replaceState(history.state, '', location.pathname + location.search);
   const access_token = h.get('access_token');
   const user = await auth.fetchUser(access_token);
   if (!user) return;
@@ -3063,6 +3223,7 @@ async function consumeAuthRedirect() {
       showToast('⚠️ Mot de passe trop court, utilisez « Mot de passe oublié » à nouveau');
     }
   }
+  return h.get('type') || 'signup';
 }
 
 function loginAsArtisan(artisan) {
@@ -3073,6 +3234,7 @@ function loginAsArtisan(artisan) {
 }
 function loginAsUser(user) {
   currentUser = { ...user, role:'user' };
+  clearReturnContext();
   updateNavs();
   closeAuth();
   // Si l'on était sur une fiche artisan, on y reste
@@ -3100,7 +3262,7 @@ function showPage(name) {
 //  ARTISAN DASHBOARD
 // ═══════════════════════════════════════
 async function initArtisanDashboard() {
-  const a = DB.artisans.find(x=>x.id===currentUser.id) || currentUser;
+  const a = { ...(DB.artisans.find(x=>x.id===currentUser.id) || {}), ...currentUser };
   const initial = (a.name||'A')[0].toUpperCase();
   document.getElementById('artisan-avatar-nav').textContent = initial;
   document.getElementById('artisan-name-nav').textContent   = (a.name||'').split(' ')[0];
@@ -3148,13 +3310,19 @@ async function initArtisanDashboard() {
     }
   });
 
-  // Mettre à jour la checklist du tableau de bord
+  // Mettre à jour la checklist du tableau de bord et la carte « Votre page M3alam »
   updateChecklist();
+  renderMyPageCard();
 
   // pf-metier change handled by acSelect callback
   showArtisanSection('stats', document.querySelector('.nav-item'));
 }
 
+function goArtisanSection(name) {
+  const i = { stats: 0, profile: 1, photos: 2, quotes: 3, reviews: 4 }[name];
+  showArtisanSection(name, document.querySelectorAll('.nav-item')[i] || null);
+  window.scrollTo(0, 0);
+}
 function showArtisanSection(name, el) {
   if (name === 'quotes') openArtisanQuotes();
   document.querySelectorAll('.artisan-section').forEach(s=>s.classList.remove('active'));
@@ -3201,44 +3369,41 @@ async function saveProfile() {
   document.getElementById('artisan-name-nav').textContent = fname;
 
   updateChecklist();
+  renderMyPageCard();
   showToast('✅ Profil enregistré avec succès !');
 }
 
 // Met à jour dynamiquement la checklist du tableau de bord
 function updateChecklist() {
   if (!currentUser) return;
-  const a = DB.artisans.find(x=>x.id===currentUser.id) || currentUser;
+  // currentUser est la version la plus récente (juste après « Enregistrer »)
+  const a = normalizeArtisan({ ...(DB.artisans.find(x=>x.id===currentUser.id) || {}), ...currentUser });
+  const ITEMS = ['check-avatar', 'check-info', 'check-bio', 'check-photos', 'check-contact', 'check-skills'];
+  const state = {};
 
   function setCheck(id, done, label) {
+    state[id] = !!done;
     const icon = document.getElementById(id+'-icon');
     const lbl  = document.getElementById(id+'-label');
-    if(!icon || !lbl) return;
-    if(done) {
-      icon.textContent = '✓';
-      icon.style.color = 'var(--teal)';
-      lbl.style.color  = 'inherit';
-      lbl.textContent  = label;
-    } else {
-      icon.textContent = '○';
-      icon.style.color = '';
-      lbl.style.color  = '#bbb';
+    if (icon && lbl) {
+      icon.textContent = done ? '✓' : '○';
+      icon.style.color = done ? 'var(--teal)' : '';
+      lbl.style.color  = done ? 'inherit' : '#bbb';
       lbl.textContent  = label;
     }
+    // Progression : « Profil complété à X % »
+    const pct = Math.round(ITEMS.filter(i => state[i]).length * 100 / ITEMS.length);
+    const fill = document.getElementById('pc-fill'), num = document.getElementById('pc-num');
+    if (fill) { fill.style.width = pct + '%'; fill.classList.toggle('full', pct === 100); }
+    if (num) num.textContent = pct + ' %';
   }
 
   const uid = currentUser.id;
-  // Avatar
-  dbLoadAvatar(uid).then(av => {
-    setCheck('check-avatar', !!av, 'Photo de profil');
-  });
-
-  // Infos de base
+  dbLoadAvatar(uid).then(av => setCheck('check-avatar', !!av, 'Photo de profil'));
   setCheck('check-info', !!(a.name && a.metier && a.city), 'Informations de base (nom, métier, ville)');
-
-  // Description
   setCheck('check-bio', !!(a.bio && a.bio.length > 20), 'Description détaillée');
-
-  // Photos
+  setCheck('check-contact', !!waNumber(a) || !!String(a.phone || '').replace(/[^0-9]/g, ''), 'Téléphone ou WhatsApp');
+  setCheck('check-skills', a.skills.length > 0, 'Spécialités sélectionnées');
   dbLoadPhotos(uid).then(photos => {
     const count = photos.filter(p=>p).length;
     setCheck('check-photos', count > 0, `Photos de réalisations (${count}/8)`);
@@ -3332,6 +3497,7 @@ async function initUserPage() {
   await Promise.all([loadArtisans(), loadAllReviews(), loadAllPhotos()]);
   displayedArtisans = [...DB.artisans];
   applyFilter();
+  updateFavCount();
   refreshMyQuotesBadge();
 }
 
@@ -3395,6 +3561,7 @@ function applyFilter(){
     case 'cheap':     base=base.filter(a=>a.rate && a.rate<=150); break;
     case 'verified':  base=base.filter(a=>a.verified); break;
     case 'exp':       base=base.filter(a=>a.exp==='5-10 ans'||a.exp==='Plus de 10 ans'); break;
+    case 'favs':      base=DB.artisans.filter(a=>isFav(a.id)); break;   // tous les favoris, quelle que soit la recherche
   }
   displayedArtisans=base;
   updateSearchBanner(metier, city);
@@ -3427,7 +3594,8 @@ function renderArtisanGrid(artisans){
   document.getElementById('results-num').textContent=artisans.length;
   _gridList = artisans; _gridShown = 0;
   if(!artisans.length){
-    grid.innerHTML='<div class="empty-state" style="grid-column:1/-1"><div class="es-icon">🔍</div><div class="es-title">'+tr('Aucun artisan trouvé')+'</div><div class="es-sub">'+tr('Modifiez vos critères de recherche')+'</div></div>';
+    const fav = currentFilter === 'favs';
+    grid.innerHTML='<div class="empty-state" style="grid-column:1/-1"><div class="es-icon">'+(fav?'🤍':'🔍')+'</div><div class="es-title">'+tr(fav?'Aucun favori pour l\'instant':'Aucun artisan trouvé')+'</div><div class="es-sub">'+tr(fav?'Touchez ♡ sur un artisan pour le retrouver ici.':'Modifiez vos critères de recherche')+'</div></div>';
     updateGridMore();
     return;
   }
@@ -3465,10 +3633,13 @@ function updateGridMore(){
 // ═══════════════════════════════════════
 function openDetail(id, keepState){
   const a=DB.artisans.find(x=>x.id===id); if(!a) return;
-  if (!keepState) { closeQuoteForm(); supa.rpc('track_profile_view', { p_artisan_id: id }); }
+  if (!keepState) { closeQuoteForm(); hideQuoteSent(); supa.rpc('track_profile_view', { p_artisan_id: id }); }
   currentDetailArtisan=a;
+  const modalEl = document.getElementById('detail-modal'), wasOpen = modalEl.classList.contains('open');
   const call = document.getElementById('detail-call');
   if (call) { const ph = (a.phone||'').replace(/[^0-9+]/g,''); call.style.display = ph ? '' : 'none'; call.href = 'tel:' + ph; }
+  const wa = document.getElementById('detail-wa'), waNum = waNumber(a);
+  if (wa) { wa.style.display = waNum ? '' : 'none'; wa.href = waNum ? waHref(waNum, waContactText(a)) : '#'; }
   const revs=DB.reviews.filter(r=>r.artisanId===id);
   const avg=revs.length?(revs.reduce((s,r)=>s+r.rating,0)/revs.length).toFixed(1):'Nouveau';
 
@@ -3490,7 +3661,6 @@ function openDetail(id, keepState){
 
   // Réseaux sociaux
   const socials = [
-    a.whatsapp ? `<a href="https://wa.me/${a.whatsapp.replace(/[^0-9]/g,'')}" target="_blank" rel="noopener" class="social-btn whatsapp">💬 WhatsApp</a>` : '',
     a.instagram ? `<a href="https://instagram.com/${encodeURIComponent(a.instagram.trim().replace(/^@/,''))}" target="_blank" rel="noopener" class="social-btn instagram">📸 Instagram</a>` : '',
     a.tiktok ? `<a href="https://tiktok.com/@${encodeURIComponent(a.tiktok.trim().replace(/^@/,''))}" target="_blank" rel="noopener" class="social-btn tiktok">🎵 TikTok</a>` : '',
     a.facebook ? `<a href="${esc(fbUrl(a.facebook))}" target="_blank" rel="noopener" class="social-btn facebook">📘 Facebook</a>` : '',
@@ -3545,10 +3715,23 @@ function openDetail(id, keepState){
 
   renderDetailReviews(revs);
   if (!keepState) { resetStars(); document.getElementById('review-text').value=''; }
-  document.getElementById('detail-modal').classList.add('open');
+  const favBtn = document.getElementById('detail-fav');
+  if (favBtn) { favBtn.dataset.fav = a.id; setFavBtn(favBtn, isFav(a.id)); }
+  renderSimilar(a);
+  modalEl.classList.add('open');
+  if (!keepState) {
+    navOpen('detail', '?artisan=' + encodeURIComponent(id));   // lien partageable + bouton retour
+    if (wasOpen) { const box = modalEl.querySelector('.detail-box'); if (box) box.scrollTop = 0; }
+  }
 }
 
-function closeDetail(){ document.getElementById('detail-modal').classList.remove('open'); }
+function closeDetail(fromNav){
+  const m = document.getElementById('detail-modal');
+  if (!m.classList.contains('open')) return;
+  m.classList.remove('open');
+  hideQuoteSent();
+  if (fromNav !== true) navClose('detail');
+}
 
 function renderDetailReviews(revs){
   const c=document.getElementById('detail-reviews-list');
@@ -3594,6 +3777,11 @@ async function submitReview(){
 // ═══════════════════════════════════════
 //  UTILS
 // ═══════════════════════════════════════
+function hideToast(onlyIf){
+  const t=document.getElementById('toast');
+  if (!t || (onlyIf && t.textContent !== tr(onlyIf))) return;
+  clearTimeout(t._timer); t.style.cssText='';
+}
 function showToast(msg){
   const t=document.getElementById('toast');
   if (!t) { console.log('TOAST:', msg); return; }
@@ -3619,11 +3807,15 @@ function openLightbox(photos, idx) {
   lbShow();
   document.getElementById('lightbox').classList.add('open');
   document.addEventListener('keydown', lbKeyHandler);
+  navOpen('photo');
 }
 
-function closeLightbox() {
-  document.getElementById('lightbox').classList.remove('open');
+function closeLightbox(fromNav) {
+  const lb = document.getElementById('lightbox');
+  if (!lb.classList.contains('open')) return;
+  lb.classList.remove('open');
   document.removeEventListener('keydown', lbKeyHandler);
+  if (fromNav !== true) navClose('photo');
 }
 
 function lbShow() {
@@ -4042,6 +4234,7 @@ function setLang(l) {
     document.getElementById('profile-display-metier').textContent = displayName('metier', currentUser.metier) || tr('Métier non renseigné');
     document.getElementById('profile-display-city').textContent = displayName('ville', currentUser.city) || '';
     if (document.getElementById('section-quotes').classList.contains('active')) renderArtisanQuotes();
+    renderMyPageCard();
   }
   updateNavs();
 }
@@ -4118,6 +4311,28 @@ const AR = {
   "Renvoyer l'email":'إعادة إرسال الرسالة', 'Email de confirmation renvoyé':'تمت إعادة إرسال رسالة التأكيد',
   'Confirmer':'تأكيد', 'Continuer':'متابعة', 'Garder la demande':'الإبقاء على الطلب', 'Enregistrer':'حفظ', 'Supprimer':'حذف',
   'Choisissez un nouveau mot de passe (8 caractères minimum) :':'اختر كلمة مرور جديدة (8 أحرف على الأقل):', 'Recommandés':'الموصى بهم', "Voir plus d'artisans":'عرض المزيد من الحرفيين', 'Voir les photos':'عرض الصور',
+  // ── Partage, favoris, WhatsApp, artisans similaires
+  'Ajouter aux favoris':'أضف إلى المفضلة', 'Retirer des favoris':'إزالة من المفضلة', 'Ajouté à vos favoris':'أُضيف إلى مفضلتك',
+  'Retiré de vos favoris':'أُزيل من مفضلتك', 'Favoris':'المفضلة', "Aucun favori pour l'instant":'لا توجد مفضلة حالياً',
+  'Touchez ♡ sur un artisan pour le retrouver ici':'اضغط على ♡ في بطاقة حرفي لتجده هنا',
+  'Partager ce profil':'شارك هذا الملف', 'Copier le lien':'نسخ الرابط', 'Lien copié':'تم نسخ الرابط', 'Fermer':'إغلاق',
+  'Appuyez longuement sur le lien pour le copier':'اضغط مطولاً على الرابط لنسخه',
+  'Cet artisan est actuellement occupé':'هذا الحرفي مشغول حالياً', 'Voir des artisans similaires':'عرض حرفيين مشابهين',
+  'Artisans similaires':'حرفيون مشابهون', 'Demande envoyée':'تم إرسال الطلب',
+  "L'artisan la verra dans son espace M3alam et vous recontactera":'سيطّلع عليه الحرفي في فضائه على M3alam وسيتصل بك',
+  'Pour une réponse plus rapide, prévenez-le aussi sur WhatsApp':'للحصول على رد أسرع، أخبره أيضاً عبر واتساب',
+  "Prévenir l'artisan sur WhatsApp":'أخبر الحرفي عبر واتساب',
+  "Ce profil n'existe plus ou a été retiré":'هذا الملف لم يعد موجوداً أو تمت إزالته',
+  'Laissez votre avis ci-dessous, merci':'اترك رأيك أسفله، شكراً',
+  'Compte confirmé ! Vous pouvez continuer sur la fiche de cet artisan':'تم تأكيد الحساب! يمكنك المتابعة في صفحة هذا الحرفي',
+  // ── Espace artisan : page publique et progression
+  'Votre page M3alam':'صفحتك على M3alam',
+  'Envoyez ce lien à vos clients : ils verront vos réalisations, vos avis et pourront vous demander un devis':'أرسل هذا الرابط لزبنائك: سيرون أعمالك وآراء زبنائك ويمكنهم طلب عرض سعر',
+  'Copier':'نسخ', 'Partager sur WhatsApp':'مشاركة عبر واتساب', 'Voir ma page':'عرض صفحتي',
+  'Demandez un avis à vos clients satisfaits':'اطلب رأي زبنائك الراضين',
+  'Les avis rassurent les nouveaux clients et font monter votre profil dans les résultats':'الآراء تطمئن الزبناء الجدد وترفع ملفك في نتائج البحث',
+  'Demander un avis':'اطلب رأياً', "Enregistrez d'abord votre profil":'احفظ ملفك أولاً',
+  'Profil complété':'نسبة اكتمال الملف', 'Téléphone ou WhatsApp':'الهاتف أو واتساب', 'Spécialités sélectionnées':'التخصصات المختارة',
   // ── Fiche artisan
   'Demander un devis gratuit':'اطلب عرض سعر مجاني', 'Appeler':'اتصال', 'Votre demande de devis':'طلب عرض السعر', 'Décrivez votre besoin *':'صِف حاجتك *',
   'Téléphone *':'الهاتف *', 'Date souhaitée':'التاريخ المرغوب', 'Envoyer la demande':'إرسال الطلب', 'Annuler':'إلغاء',
@@ -4918,6 +5133,7 @@ function cardHTML(a) {
       <div class="card-cover-wrap">
         ${cover}
         ${a.verified ? `<div class="card-badge verified">${tr('🏅 Vérifié')}</div>` : ''}
+        ${favHTML(a.id, 'card-fav')}
         ${photos.length ? `<button class="card-photo-count" title="${esc(tr('Voir les photos'))}" onclick="event.stopPropagation();openArtisanPhotos(${jsArg(a.id)},0)">📷 ${photos.length}</button>` : ''}
       </div>
       <div class="card-body">
@@ -5050,8 +5266,15 @@ function goSearch(metier, city) {
   const c = city != null ? city : acVal('home-city');
   currentCategory = '';
   acSetValue('search-metier', m); acSetValue('search-city', c);
+  const fromHome = !document.getElementById('page-user').classList.contains('active');
   showPage('user');
+  if (fromHome) navOpen('search');
   initUserPage();
+  window.scrollTo(0, 0);
+}
+function goHome() {
+  if (navLayers().includes('search')) navClose('search');
+  showPage('landing');
   window.scrollTo(0, 0);
 }
 function quickSearch(metier) { goSearch(metier, acVal('home-city')); }
@@ -5081,11 +5304,19 @@ function fmtDate(d) {
   try { return new Date(d).toLocaleDateString(currentLang === 'ar' ? 'ar-MA' : 'fr-FR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }); }
   catch (_) { return ''; }
 }
-function waLink(phone) { let p = String(phone || '').replace(/[^0-9]/g, ''); if (p.startsWith('0')) p = '212' + p.slice(1); return 'https://wa.me/' + p; }
+function waDigits(phone) {
+  let p = String(phone || '').replace(/[^0-9]/g, '');
+  if (p.startsWith('00')) p = p.slice(2);
+  if (p.startsWith('0')) p = '212' + p.slice(1);
+  else if (p.length === 9 && /^[5-7]/.test(p)) p = '212' + p;
+  return p;
+}
+function waLink(phone) { return 'https://wa.me/' + waDigits(phone); }
 
 function openQuoteForm() {
   if (!currentUser) { showToast('🔐 Connectez-vous pour demander un devis'); openAuth('login'); return; }
   if (currentUser.role !== 'user') { showToast('⚠️ Les demandes de devis sont réservées aux comptes clients'); return; }
+  hideQuoteSent();
   const f = document.getElementById('quote-form');
   f.classList.add('open');
   const ph = document.getElementById('q-phone'); if (!ph.value) ph.value = currentUser.phone || '';
@@ -5114,6 +5345,7 @@ async function submitQuote() {
   }
   document.getElementById('q-desc').value = ''; document.getElementById('q-date').value = '';
   closeQuoteForm();
+  showQuoteSent(currentDetailArtisan, { description, city, preferred_date, client_phone });
   showToast('✅ Demande envoyée ! L\'artisan va vous recontacter.');
   refreshMyQuotesBadge();
 }
@@ -5130,6 +5362,7 @@ async function refreshMyQuotesBadge() {
 }
 async function openMyQuotes() {
   document.getElementById('myquotes-modal').classList.add('open');
+  navOpen('quotes');
   const el = document.getElementById('myquotes-list');
   el.innerHTML = `<div class="empty-state" style="padding:40px">${tr('⏳ Chargement...')}</div>`;
   const qs = await loadMyQuotes();
@@ -5147,7 +5380,12 @@ async function openMyQuotes() {
     </div>`;
   }).join('');
 }
-function closeMyQuotes() { document.getElementById('myquotes-modal').classList.remove('open'); refreshMyQuotesBadge(); }
+function closeMyQuotes(fromNav) {
+  const m = document.getElementById('myquotes-modal');
+  if (!m.classList.contains('open')) return;
+  m.classList.remove('open'); refreshMyQuotesBadge();
+  if (fromNav !== true) navClose('quotes');
+}
 async function cancelQuote(id) {
   if (!(await askConfirm('Annuler cette demande ?', { ok: 'Annuler la demande', cancel: 'Garder la demande', danger: true }))) return;
   const { error } = await supa.from('quotes').update({ status: 'annule' }).eq('id', id);
@@ -5236,8 +5474,299 @@ async function loadArtisanViews() {
 //  DÉMARRAGE — après toutes les fonctions
 // ═══════════════════════════════════════
 populateSelects();
+
+// ═══════════════════════════════════════
+//  PARTAGE · LIEN DIRECT · WHATSAPP · FAVORIS · ARTISANS SIMILAIRES
+// ═══════════════════════════════════════
+const PUBLIC_SITE = 'https://drfpmeknes.github.io/M3alam/';
+// Adresse des liens partagés (la vraie adresse du site, même depuis l'application Android)
+const SITE_URL = /^https?:$/.test(location.protocol) ? location.origin + location.pathname : PUBLIC_SITE;
+function artisanUrl(id, extra) { return SITE_URL + '?artisan=' + encodeURIComponent(id) + (extra || ''); }
+function firstName(a) { return String((a && a.name) || '').trim().split(/\s+/)[0] || ''; }
+// Numéro WhatsApp utilisable (champ WhatsApp en priorité, sinon le téléphone)
+function waNumber(a) {
+  if (!a) return '';
+  for (const v of [a.whatsapp, a.phone]) { const d = waDigits(v); if (d.length >= 10 && d.length <= 15) return d; }
+  return '';
+}
+function waHref(phone, text) { return (phone ? waLink(phone) : 'https://wa.me/') + '?text=' + encodeURIComponent(text); }
+function metierCity(a) {
+  const m = displayName('metier', a.metier) || '', c = displayName('ville', a.city) || '';
+  return m && c ? m + (currentLang === 'ar' ? ' في ' : ' à ') + c : (m || c);
+}
+// Messages pré-remplis (dans la langue choisie)
+function waContactText(a) {
+  const mc = metierCity(a);
+  return currentLang === 'ar'
+    ? `السلام عليكم ${firstName(a)}، وجدت ملفك على M3alam${mc ? ' (' + mc + ')' : ''}. أحتاج إلى خدماتك من أجل: `
+    : `Bonjour ${firstName(a)}, j'ai trouvé votre profil sur M3alam${mc ? ' (' + mc + ')' : ''}. J'aurais besoin de vos services pour : `;
+}
+function waQuoteText(a, q) {
+  const d = q.description.length > 300 ? q.description.slice(0, 297) + '…' : q.description;
+  const city = displayName('ville', q.city) || q.city;
+  const L = currentLang === 'ar'
+    ? [`السلام عليكم ${firstName(a)}، أرسلت لك للتو طلب عرض سعر على M3alam:`, `« ${d} »`,
+       city ? `المدينة: ${city}` : '', q.preferred_date ? `التاريخ المرغوب: ${q.preferred_date}` : '', `رقمي: ${q.client_phone}`]
+    : [`Bonjour ${firstName(a)}, je viens de vous envoyer une demande de devis sur M3alam :`, `« ${d} »`,
+       city ? `Ville : ${city}` : '', q.preferred_date ? `Date souhaitée : ${q.preferred_date}` : '', `Mon numéro : ${q.client_phone}`];
+  return L.filter(Boolean).join('\n');
+}
+function shareProfileText(a) {
+  const mc = metierCity(a);
+  return currentLang === 'ar'
+    ? `${a.name}${mc ? ' (' + mc + ')' : ''} على M3alam: صور الأعمال، آراء الزبناء وطلب عرض سعر مجاني`
+    : `${a.name}${mc ? ' (' + mc + ')' : ''} sur M3alam : réalisations, avis clients et devis gratuit`;
+}
+function myPageText(a) {
+  const mc = metierCity(a), url = artisanUrl(a.id);
+  return currentLang === 'ar'
+    ? `السلام عليكم! اكتشفوا أعمالي وآراء زبنائي على صفحتي في M3alam${mc ? ' (' + mc + ')' : ''}، ويمكنكم طلب عرض سعر مجاني:\n${url}`
+    : `Bonjour ! Découvrez mes réalisations et les avis de mes clients sur ma page M3alam${mc ? ' (' + mc + ')' : ''}. Vous pouvez aussi me demander un devis gratuit :\n${url}`;
+}
+function reviewRequestText(a) {
+  const url = artisanUrl(a.id, '&avis=1');
+  return currentLang === 'ar'
+    ? `السلام عليكم، شكراً على ثقتكم! إذا كنتم راضين عن عملي، المرجو ترك رأيكم في صفحتي على M3alam، فهذا يساعدني كثيراً:\n${url}`
+    : `Bonjour, merci pour votre confiance ! Si vous êtes satisfait de mon travail, pourriez-vous laisser un avis sur ma page M3alam ? Cela m'aide beaucoup :\n${url}`;
+}
+
+// Copier un lien (presse-papiers, avec solution de secours pour l'application Android)
+async function copyText(text, inputId) {
+  let done = false;
+  try { if (navigator.clipboard && window.isSecureContext) { await navigator.clipboard.writeText(text); done = true; } } catch (_) {}
+  if (!done) {
+    const ta = document.createElement('textarea');
+    ta.value = text; ta.setAttribute('readonly', ''); ta.style.cssText = 'position:fixed;top:0;left:0;width:1px;height:1px;opacity:0';
+    document.body.appendChild(ta); ta.select();
+    try { done = document.execCommand('copy'); } catch (_) {}
+    ta.remove();
+  }
+  const inp = inputId && document.getElementById(inputId);
+  if (inp) { inp.focus(); inp.select(); }
+  showToast(done ? '📋 Lien copié' : '👆 Appuyez longuement sur le lien pour le copier');
+  return done;
+}
+
+// Partager une fiche : menu du téléphone si disponible, sinon fenêtre WhatsApp / Facebook / copier
+async function shareArtisan(id) {
+  const a = DB.artisans.find(x => x.id === id); if (!a) return;
+  const url = artisanUrl(a.id), text = shareProfileText(a);
+  if (navigator.share && window.matchMedia && matchMedia('(pointer:coarse)').matches) {
+    try { await navigator.share({ title: 'M3alam', text, url }); return; }
+    catch (e) { if (e && e.name === 'AbortError') return; }
+  }
+  document.getElementById('share-name').textContent = a.name;
+  document.getElementById('share-link').value = url;
+  document.getElementById('share-wa').href = 'https://wa.me/?text=' + encodeURIComponent(text + '\n' + url);
+  document.getElementById('share-fb').href = 'https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(url);
+  document.getElementById('share-modal').classList.add('open');
+  navOpen('share');
+}
+function closeShare(fromNav) {
+  const m = document.getElementById('share-modal');
+  if (!m.classList.contains('open')) return;
+  m.classList.remove('open');
+  if (fromNav !== true) navClose('share');
+}
+
+// Favoris (enregistrés sur le téléphone, sans compte)
+const FAV_KEY = 'm3alam_favs';
+const _favs = (() => { try { return new Set(JSON.parse(localStorage.getItem(FAV_KEY) || '[]').map(String)); } catch (_) { return new Set(); } })();
+const HEART_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.2-4.4-9.2-8.8C1.3 8.3 3.2 4.6 6.7 4.6c2 0 3.5 1.1 5.3 3.1 1.8-2 3.3-3.1 5.3-3.1 3.5 0 5.4 3.7 3.9 7.1-2 4.4-9.2 8.8-9.2 8.8z"/></svg>';
+function isFav(id) { return _favs.has(String(id)); }
+function favTitle(on) { return on ? 'Retirer des favoris' : 'Ajouter aux favoris'; }
+function setFavBtn(b, on) { b.classList.toggle('fav-on', on); b.__fr_title = favTitle(on); b.setAttribute('title', tr(favTitle(on))); }
+function favHTML(id, cls) {
+  const on = isFav(id);
+  return `<button type="button" class="${cls}${on ? ' fav-on' : ''}" data-fav="${esc(id)}" title="${esc(tr(favTitle(on)))}" onclick="event.stopPropagation();toggleFav(${jsArg(id)},this)">${HEART_SVG}</button>`;
+}
+function toggleFav(id, el) {
+  if (!id) return;
+  id = String(id);
+  const on = !_favs.has(id);
+  if (on) _favs.add(id); else _favs.delete(id);
+  try { localStorage.setItem(FAV_KEY, JSON.stringify([..._favs])); } catch (_) {}
+  document.querySelectorAll('[data-fav]').forEach(b => { if (b.dataset.fav === id) setFavBtn(b, on); });
+  if (el) { el.classList.remove('fav-pop'); void el.offsetWidth; el.classList.add('fav-pop'); }
+  updateFavCount();
+  showToast(on ? '❤️ Ajouté à vos favoris' : '🤍 Retiré de vos favoris');
+  if (currentFilter === 'favs' && document.getElementById('page-user').classList.contains('active')) applyFilter();
+}
+function updateFavCount() {
+  const el = document.getElementById('fav-count'); if (!el) return;
+  const n = DB.artisans.length ? DB.artisans.filter(a => _favs.has(a.id)).length : _favs.size;
+  el.textContent = n ? ' ' + n : '';
+}
+
+// Artisans similaires : même métier (ou même famille de métiers), de préférence dans la même ville
+function similarArtisans(a, n) {
+  const rm = a.metier ? SMART.resolve('metier', a.metier) : null;
+  const rc = a.city ? SMART.resolve('ville', a.city) : null;
+  const sameCity = x => !!x.city && (rc ? SMART.matches('ville', rc.fr, x.city) : SMART.norm(x.city) === SMART.norm(a.city || ''));
+  return DB.artisans.filter(x => x.id !== a.id && x.metier).map(x => {
+    let sc;
+    if (rm) {
+      const rx = SMART.resolve('metier', x.metier);
+      if (rx && rx.fr === rm.fr) sc = 10; else if (rx && rm.cat && rx.cat === rm.cat) sc = 4; else return null;
+    } else if (a.metier && SMART.matches('metier', a.metier, x.metier)) sc = 10;
+    else return null;
+    if (sameCity(x)) sc += 6;
+    if (x.available) sc += 1;
+    return { x, sc: sc + profileScore(x) / 20 };
+  }).filter(Boolean).sort((p, q) => q.sc - p.sc).slice(0, n || 4).map(p => p.x);
+}
+function simCardHTML(x) {
+  const st = artisanStats(x.id), ph = (DB.photos[x.id] || [])[0], mv = metierVisual(x.metier, x.id);
+  const cover = ph ? `<span class="sim-cover" style="background-image:url('${esc(ph)}')"></span>`
+                   : `<span class="sim-cover" style="background:${mv.bg}">${mv.icon}</span>`;
+  const city = displayName('ville', x.city) || '';
+  return `<button type="button" class="sim-card" onclick="openDetail(${jsArg(x.id)})">${cover}<span class="sim-body">` +
+    `<span class="sim-name">${esc(x.name)}${x.verified ? ' 🏅' : ''}</span>` +
+    `<span class="sim-sub">${esc(displayName('metier', x.metier) || '')}${city ? ' · ' + esc(city) : ''}</span>` +
+    `<span class="sim-rate">${st.count ? '★ ' + st.avg.toFixed(1) + ' (' + st.count + ')' : esc(tr('Nouveau'))}${x.available ? '' : ' · ' + esc(tr('Occupé'))}</span>` +
+    `</span></button>`;
+}
+function renderSimilar(a) {
+  const list = similarArtisans(a, 4);
+  const wrap = document.getElementById('detail-similar-wrap'), row = document.getElementById('detail-similar');
+  if (!wrap || !row) return;
+  row.innerHTML = list.map(simCardHTML).join('');
+  wrap.style.display = list.length ? '' : 'none';
+  const busy = document.getElementById('detail-busy');
+  if (busy) { busy.style.display = a.available ? 'none' : ''; busy.querySelector('a').style.display = list.length ? '' : 'none'; }
+}
+function scrollToSimilar() { const w = document.getElementById('detail-similar-wrap'); if (w) w.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+
+// Après une demande de devis : prévenir l'artisan sur WhatsApp
+function showQuoteSent(a, q) {
+  const box = document.getElementById('quote-sent'); if (!box || !a) return;
+  const num = waNumber(a);
+  document.getElementById('quote-sent-hint').style.display = num ? '' : 'none';
+  const btn = document.getElementById('quote-sent-wa');
+  btn.style.display = num ? '' : 'none';
+  btn.href = num ? waHref(num, waQuoteText(a, q)) : '#';
+  box.style.display = '';
+  setTimeout(() => box.scrollIntoView({ behavior: 'smooth', block: 'center' }), 60);
+}
+function hideQuoteSent() { const b = document.getElementById('quote-sent'); if (b) b.style.display = 'none'; }
+
+// « ?artisan=…&avis=1 » : le client arrive directement sur le formulaire d'avis
+function focusReviewForm() {
+  const sec = document.getElementById('review-section'); if (!sec) return;
+  sec.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  sec.classList.remove('review-highlight'); void sec.offsetWidth; sec.classList.add('review-highlight');
+  showToast('⭐ Laissez votre avis ci-dessous, merci !');
+}
+
+// Espace artisan : carte « Votre page M3alam »
+function renderMyPageCard() {
+  if (!currentUser || currentUser.role !== 'artisan') return;
+  const link = document.getElementById('mypage-link'); if (!link) return;
+  const a = currentUser;
+  link.value = artisanUrl(a.id);
+  document.getElementById('mypage-wa').href = waHref('', myPageText(a));
+  document.getElementById('mypage-review').href = waHref('', reviewRequestText(a));
+}
+async function previewMyPage() {
+  if (!currentUser || currentUser.role !== 'artisan') return;
+  showToast('⏳ Chargement...');
+  await Promise.all([loadArtisans(), loadAllReviews(), loadAllPhotos()]);
+  if (!DB.artisans.some(x => x.id === currentUser.id)) { showToast('⚠️ Enregistrez d\'abord votre profil'); return; }
+  openDetail(currentUser.id);
+}
+
+// Retrouver la fiche après l'inscription (lien de confirmation reçu par email)
+const RETURN_KEY = 'm3alam_return';
+function saveReturnContext() {
+  try {
+    if (document.getElementById('detail-modal').classList.contains('open') && currentDetailArtisan)
+      localStorage.setItem(RETURN_KEY, JSON.stringify({ id: currentDetailArtisan.id, t: Date.now() }));
+  } catch (_) {}
+}
+function clearReturnContext() { try { localStorage.removeItem(RETURN_KEY); } catch (_) {} }
+function takeReturnContext() {
+  try {
+    const r = JSON.parse(localStorage.getItem(RETURN_KEY) || 'null');
+    clearReturnContext();
+    return r && r.id && Date.now() - r.t < 7 * 864e5 ? r : null;
+  } catch (_) { return null; }
+}
+async function openFromLink(link) {
+  if (!currentUser || currentUser.role === 'user') {
+    if (!document.getElementById('page-user').classList.contains('active')) showPage('user');
+    await initUserPage();
+  } else {
+    await Promise.all([loadArtisans(), loadAllReviews(), loadAllPhotos()]);
+  }
+  if (!DB.artisans.some(a => a.id === link.id)) { showToast('⚠️ Ce profil n\'existe plus ou a été retiré'); return; }
+  hideToast('⏳ Chargement des artisans...');   // la fiche est prête : inutile de laisser « Chargement… » par-dessus
+  openDetail(link.id);
+  if (link.avis) setTimeout(focusReviewForm, 450);
+}
+async function reopenAfterSignup(ret) {
+  if (!currentUser || currentUser.role !== 'user') return;
+  await initUserPage();
+  if (!DB.artisans.some(a => a.id === ret.id)) return;
+  openDetail(ret.id);
+  showToast('✅ Compte confirmé ! Vous pouvez continuer sur la fiche de cet artisan.');
+}
+
+// ═══════════════════════════════════════
+//  BOUTON RETOUR DU TÉLÉPHONE
+//  Chaque couche ouverte (page de recherche, fiche, photo, fenêtre) a son entrée dans
+//  l'historique : le bouton retour d'Android la ferme au lieu de quitter l'application.
+// ═══════════════════════════════════════
+let _navPrev = [], _navPending = 0, _navQueue = [], _navTimer = null;
+function navLayers() { const st = history.state; return st && Array.isArray(st.m3) ? st.m3 : []; }
+function navOpen(layer, url) {
+  if (_navPending) { _navQueue.push(() => navOpen(layer, url)); return; }   // un retour est en cours
+  const cur = navLayers();
+  try {
+    if (cur.includes(layer)) history.replaceState({ ...history.state, m3: cur }, '', url || location.href);
+    else history.pushState({ m3: cur.concat(layer), pushed: true }, '', url || location.href);
+  } catch (_) {}
+  _navPrev = navLayers();
+}
+function navClose(layer) {
+  if (_navPending) { _navQueue.push(() => navClose(layer)); return; }
+  const st = history.state || {}, cur = navLayers();
+  if (!cur.includes(layer)) return;
+  if (st.pushed && cur[cur.length - 1] === layer) {
+    _navPending++;
+    clearTimeout(_navTimer); _navTimer = setTimeout(navFlush, 1500);   // sécurité si le retour n'aboutit pas
+    history.back();
+    return;
+  }
+  const rest = cur.filter(l => l !== layer);
+  try { history.replaceState({ ...st, m3: rest }, '', rest.includes('detail') ? location.href : location.pathname); } catch (_) {}
+  _navPrev = rest;
+}
+function navFlush() { _navPending = 0; clearTimeout(_navTimer); _navQueue.splice(0).forEach(fn => fn()); }
+window.addEventListener('popstate', () => {
+  const now = navLayers(), removed = _navPrev.filter(l => !now.includes(l));
+  _navPrev = now;
+  const ask = document.getElementById('ask-modal');
+  if (ask && ask.classList.contains('open')) document.getElementById('ask-cancel').click();
+  removed.reverse().forEach(l => {
+    if (l === 'share') closeShare(true);
+    else if (l === 'photo') closeLightbox(true);
+    else if (l === 'detail') closeDetail(true);
+    else if (l === 'auth') closeAuth(true);
+    else if (l === 'quotes') closeMyQuotes(true);
+    else if (l === 'search' && document.getElementById('page-user').classList.contains('active') && (!currentUser || currentUser.role === 'user')) {
+      showPage('landing'); window.scrollTo(0, 0);
+    }
+  });
+  if (_navPending && !--_navPending) navFlush();
+});
+
 _trObserver.observe(document.body, { childList: true, subtree: true });
 if (currentLang === 'ar') applyLang();
+// Lien direct vers une fiche (?artisan=…) : la liste des artisans s'affiche derrière la fiche
+const _deepLink = (() => { try { const q = new URLSearchParams(location.search), id = q.get('artisan'); return id ? { id, avis: q.get('avis') === '1' } : null; } catch (_) { return null; } })();
+try { history.replaceState({ m3: _deepLink ? ['search'] : [] }, '', _deepLink ? location.pathname : location.href); } catch (_) {}
+_navPrev = navLayers();
+if (_deepLink) showPage('user');
 setupReveal();
 initLanding();
 // Charger les paramètres admin depuis Supabase au démarrage
@@ -5265,8 +5794,11 @@ trackVisit();
 })();
 // Restaurer la session (ou finir une confirmation d'email)
 (async () => {
-  await consumeAuthRedirect();
+  const fromEmail = await consumeAuthRedirect();
+  const ret = fromEmail && fromEmail !== 'recovery' ? takeReturnContext() : null;
   if (auth.session && await auth.ensureFresh()) await loadSessionProfile();
+  if (_deepLink) await openFromLink(_deepLink);
+  else if (ret) await reopenAfterSignup(ret);
 })();
 
 </script>

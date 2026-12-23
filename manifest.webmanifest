@@ -1,0 +1,17 @@
+{
+  "name": "M3alam — Artisans qualifiés du Maroc",
+  "short_name": "M3alam",
+  "description": "Trouvez un artisan qualifié près de chez vous : avis clients, photos de réalisations et devis gratuit.",
+  "lang": "fr",
+  "dir": "auto",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#F5EDE0",
+  "theme_color": "#3D2B1F",
+  "icons": [
+    { "src": "assets/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "assets/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "assets/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
