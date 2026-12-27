@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Couleurs du site : barre du haut terre foncée, fond terre pendant le chargement -->
+    <style name="Theme.M3alam" parent="@android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:colorPrimary">@color/terre</item>
+        <item name="android:colorPrimaryDark">@color/terre_fonce</item>
+        <item name="android:colorAccent">@color/argile</item>
+        <item name="android:statusBarColor">@color/terre_fonce</item>
+        <item name="android:navigationBarColor">@color/terre_fonce</item>
+        <item name="android:windowBackground">@color/terre</item>
+    </style>
+</resources>
