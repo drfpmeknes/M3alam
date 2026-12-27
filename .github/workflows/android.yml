@@ -47,6 +47,13 @@ jobs:
           cp android/app/build/outputs/apk/release/app-release.apk sortie/M3alam.apk
           ls -la sortie
 
+      - name: Vérifier l'APK (nom, autorisations, signature)
+        run: |
+          OUTILS="$ANDROID_HOME/build-tools/34.0.0"
+          "$OUTILS/aapt2" dump badging sortie/M3alam.apk | grep -E "^(package|sdkVersion|targetSdkVersion|uses-permission|application-label|launchable-activity)"
+          "$OUTILS/aapt2" dump xmltree --file AndroidManifest.xml sortie/M3alam.apk
+          "$OUTILS/apksigner" verify --verbose sortie/M3alam.apk
+
       - name: Garder l'APK avec cette construction
         uses: actions/upload-artifact@v4
         with:

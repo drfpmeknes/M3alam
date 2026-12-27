@@ -108,6 +108,8 @@ public class MainActivity extends Activity {
         racine.addView(ecranAccueil, plein());
 
         setContentView(racine);
+        racine.postDelayed(this::cacherAccueil, 12000);
+        effacerAnciennesPhotos();
 
         if (etat != null && web.restoreState(etat) != null) {
             ecranAccueil.setVisibility(View.GONE);
@@ -146,7 +148,10 @@ public class MainActivity extends Activity {
         web.setWebViewClient(new WebViewClient() {
             @Override
             public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
-                return aiguiller(r.getUrl().toString());
+                String url = r.getUrl().toString();
+                // Un cadre intégré à la page (vidéo, carte…) charge ses pages web sur place
+                if (!r.isForMainFrame() && resteDansLeCadre(url)) return false;
+                return aiguiller(url);
             }
 
             @SuppressWarnings("deprecation")
@@ -219,7 +224,7 @@ public class MainActivity extends Activity {
                 return false;
             case TELEPHONE:
                 if (!essayer(new Intent(Intent.ACTION_DIAL, Uri.parse(url.trim())))) {
-                    toast("Aucune application de téléphone sur cet appareil");
+                    toast("Aucune application de téléphone sur cet appareil", "لا يوجد تطبيق للاتصال على هذا الجهاز");
                 }
                 return true;
             case INTENT:
@@ -233,6 +238,12 @@ public class MainActivity extends Activity {
         }
     }
 
+    private static boolean resteDansLeCadre(String url) {
+        String s = LienRouteur.schema(url);
+        return "http".equals(s) || "https".equals(s)
+                || LienRouteur.destination(url) == LienRouteur.Destination.DANS_APPLI;
+    }
+
     /** wa.me, Facebook, mailto:, sms:… : ouverts par l'application du téléphone qui sait les lire. */
     private void ouvrirAilleurs(String url) {
         Intent i = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
@@ -240,9 +251,11 @@ public class MainActivity extends Activity {
         if (essayer(i)) return;
         i.removeCategory(Intent.CATEGORY_BROWSABLE);
         if (essayer(i)) return;
-        toast("whatsapp".equals(LienRouteur.schema(url))
-                ? "WhatsApp n'est pas installé sur ce téléphone"
-                : "Aucune application ne peut ouvrir ce lien");
+        if ("whatsapp".equals(LienRouteur.schema(url))) {
+            toast("WhatsApp n'est pas installé sur ce téléphone", "واتساب غير مثبت على هذا الهاتف");
+        } else {
+            toast("Aucune application ne peut ouvrir ce lien", "لا يوجد تطبيق يمكنه فتح هذا الرابط");
+        }
     }
 
     /** Liens « intent:// » (WhatsApp en utilise) : décodés comme le fait Chrome. */
@@ -251,7 +264,7 @@ public class MainActivity extends Activity {
         try {
             i = Intent.parseUri(url, Intent.URI_INTENT_SCHEME);
         } catch (URISyntaxException e) {
-            toast("Lien impossible à ouvrir");
+            toast("Lien impossible à ouvrir", "تعذر فتح هذا الرابط");
             return;
         }
         // Seulement une application qui accepte les liens, jamais un écran interne choisi par la page
@@ -277,7 +290,7 @@ public class MainActivity extends Activity {
             ouvrirAilleurs("https://play.google.com/store/apps/details?id=" + paquet);
             return;
         }
-        toast("Aucune application ne peut ouvrir ce lien");
+        toast("Aucune application ne peut ouvrir ce lien", "لا يوجد تطبيق يمكنه فتح هذا الرابط");
     }
 
     private boolean essayer(Intent i) {
@@ -332,7 +345,9 @@ public class MainActivity extends Activity {
         envoi.setType("text/plain");
         envoi.putExtra(Intent.EXTRA_TEXT, corps);
         if (titre != null && !titre.isEmpty()) envoi.putExtra(Intent.EXTRA_SUBJECT, titre);
-        if (!essayer(Intent.createChooser(envoi, "Partager"))) toast("Partage impossible sur ce téléphone");
+        if (!essayer(Intent.createChooser(envoi, "Partager · مشاركة"))) {
+            toast("Partage impossible sur ce téléphone", "تعذرت المشاركة على هذا الهاتف");
+        }
     }
 
     // ───────────────────── Photos : galerie ou appareil photo ─────────────────────
@@ -346,7 +361,7 @@ public class MainActivity extends Activity {
             if (params != null && params.getMode() == WebChromeClient.FileChooserParams.MODE_OPEN_MULTIPLE) {
                 contenu.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true);
             }
-            Intent choix = Intent.createChooser(contenu, "Choisir une photo");
+            Intent choix = Intent.createChooser(contenu, "Choisir une photo · اختيار صورة");
             if (type.startsWith("image/") || type.equals("*/*")) {
                 Intent photo = intentPhoto();
                 if (photo != null) choix.putExtra(Intent.EXTRA_INITIAL_INTENTS, new Intent[]{photo});
@@ -354,7 +369,7 @@ public class MainActivity extends Activity {
             startActivityForResult(choix, REQ_FICHIER);
         } catch (Exception e) {
             rendreFichiers(null);
-            toast("Impossible d'ouvrir le choix des photos");
+            toast("Impossible d'ouvrir le choix des photos", "تعذر فتح اختيار الصور");
         }
     }
 
@@ -402,6 +417,16 @@ public class MainActivity extends Activity {
             photoFichier = null;
             photoUri = null;
             return null;
+        }
+    }
+
+    /** Les photos prises pour la page restent dans le cache : celles de plus d'un jour sont effacées. */
+    private void effacerAnciennesPhotos() {
+        File[] photos = new File(getCacheDir(), "photos").listFiles();
+        if (photos == null) return;
+        long limite = System.currentTimeMillis() - 24L * 3600 * 1000;
+        for (File f : photos) {
+            if (f.isFile() && f.lastModified() < limite && !f.delete()) f.deleteOnExit();
         }
     }
 
@@ -578,8 +603,9 @@ public class MainActivity extends Activity {
         return Math.round(v * getResources().getDisplayMetrics().density);
     }
 
-    private void toast(String message) {
-        Toast.makeText(this, message, Toast.LENGTH_LONG).show();
+    /** Message court, en français puis en arabe (comme le site). */
+    private void toast(String francais, String arabe) {
+        Toast.makeText(this, francais + "\n" + arabe, Toast.LENGTH_LONG).show();
     }
 
     @SuppressWarnings("deprecation")
