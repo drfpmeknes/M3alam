@@ -1582,6 +1582,37 @@ html[dir=rtl] .card-photo-count { inset-inline-end:auto; left:10px; }
 .check-row { cursor:pointer; border-radius:8px; padding:2px 4px; margin:0 -4px; }
 .check-row:hover { background:#fdf8f2; }
 @media(max-width:600px){ .mp-btn { flex:1; } .mp-review .mp-btn { width:100%; } }
+/* ═══ APPLICATION ANDROID ET ADRESSE DU SITE ═══ */
+.ap-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:22px; max-width:920px; margin:0 auto; }
+.ap-stack { display:grid; gap:12px; margin:14px 0 16px; }
+.ap-card { background:white; border-radius:24px; padding:28px 24px; box-shadow:0 4px 24px var(--shadow); text-align:center; display:flex; flex-direction:column; align-items:center; gap:6px; min-width:0; }
+.ap-card.ap-app { background:linear-gradient(135deg,var(--earth),var(--earth2)); color:white; }
+.ap-ic { font-size:2.2rem; line-height:1; }
+.ap-t { font-family:'Playfair Display',serif; font-weight:700; font-size:1.25rem; color:var(--earth); margin-top:4px; }
+.ap-app .ap-t { color:white; }
+.ap-sub { font-size:.85rem; color:#8a7a6d; }
+.ap-app .ap-sub { color:rgba(255,255,255,.75); }
+.ap-dl { margin-top:12px; display:inline-flex; align-items:center; gap:8px; background:var(--gold); color:var(--earth); font:700 .95rem 'DM Sans',sans-serif; padding:13px 24px; border-radius:30px; text-decoration:none; box-shadow:0 6px 18px rgba(212,168,83,.35); }
+.ap-hint { font-size:.78rem; color:rgba(255,255,255,.72); max-width:300px; line-height:1.45; }
+.ap-state { display:none; margin-top:12px; font-size:.92rem; font-weight:600; line-height:1.45; max-width:320px; }
+.ap-in-app .ap-dl, .ap-in-app .ap-hint, .ap-ios .ap-dl, .ap-ios .ap-hint { display:none; }
+.ap-in-app .ap-in, .ap-ios .ap-ios-note { display:block; }
+.ap-lbl { margin-top:14px; font-size:.72rem; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:#8a7a6d; }
+.ap-app .ap-lbl { color:var(--gold2); }
+.ap-addr { font-weight:700; font-size:.95rem; color:var(--earth); word-break:break-all; -webkit-user-select:all; user-select:all; background:#fdf8f2; border:1px dashed #e3d3bf; border-radius:10px; padding:8px 12px; max-width:100%; }
+.ap-app .ap-addr { color:white; background:rgba(255,255,255,.1); border-color:rgba(255,255,255,.32); }
+.ap-btns { display:flex; gap:8px; flex-wrap:wrap; justify-content:center; margin-top:10px; }
+.ap-btn { display:inline-flex; align-items:center; gap:6px; border:1px solid #eadfd2; background:#fdf9f5; color:var(--earth); border-radius:20px; padding:9px 14px; font:600 .82rem 'DM Sans',sans-serif; text-decoration:none; cursor:pointer; white-space:nowrap; }
+.ap-app .ap-btn { background:rgba(255,255,255,.14); color:white; border-color:rgba(255,255,255,.25); }
+.ap-btn.wa, .ap-app .ap-btn.wa { background:#25D366; border-color:#25D366; color:white; }
+.ap-stack .ap-card { padding:18px 16px; box-shadow:none; border:1px solid #f0e8de; }
+.ap-stack .ap-ic { font-size:1.7rem; }
+.app-box { max-height:calc(100vh - 40px); overflow-y:auto; }
+.lp-footer-addr { width:100%; display:flex; flex-wrap:wrap; gap:8px 22px; font-size:.85rem; color:rgba(255,255,255,.7); }
+.lp-footer-addr a { color:var(--gold2); text-decoration:none; }
+html[dir=rtl] .ap-lbl { letter-spacing:0; }
+html[dir=rtl] .ap-t { font-family:'Tajawal',sans-serif; font-weight:800; }
+@media(max-width:700px){ .ap-grid { grid-template-columns:1fr; } .ap-card { padding:24px 18px; } }
 </style>
 </head>
 <body>
@@ -1696,6 +1727,13 @@ html[dir=rtl] .card-photo-count { inset-inline-end:auto; left:10px; }
     </div>
   </section>
 
+  <!-- ═══ APPLICATION ANDROID ET ADRESSE DU SITE ═══ -->
+  <section class="lp-section reveal" id="lp-app">
+    <div class="lp-kicker">Application et site</div>
+    <h2 class="lp-h2">M3alam sur votre téléphone</h2>
+    <div class="ap-grid" data-app-block></div>
+  </section>
+
   <!-- ═══ PUB INWI ═══ -->
   <div style="padding:0 40px 40px;">
     <div class="inwi-banner">
@@ -1716,6 +1754,10 @@ html[dir=rtl] .card-photo-count { inset-inline-end:auto; left:10px; }
       <a href="#" onclick="event.preventDefault();openAuth('register-artisan')">Devenir M3alam</a>
       <a href="#" onclick="event.preventDefault();openAuth('login')">Se connecter</a>
       <a href="#" onclick="event.preventDefault();toggleLang()" data-lang-btn>عربي</a>
+    </div>
+    <div class="lp-footer-addr">
+      <a href="#lp-app" onclick="event.preventDefault();document.getElementById('lp-app').scrollIntoView({behavior:'smooth'})">📱 Application Android</a>
+      <span dir="ltr" data-no-tr>🌐 drfpmeknes.github.io/M3alam</span>
     </div>
     <div class="lp-footer-copy">© <span id="lp-year"></span> M3alam — La plateforme des artisans du Maroc</div>
   </footer>
@@ -1822,6 +1864,7 @@ html[dir=rtl] .card-photo-count { inset-inline-end:auto; left:10px; }
       <button class="nav-item" onclick="showArtisanSection('photos',this)"><span class="nav-icon">📷</span>Mes photos</button>
       <button class="nav-item" onclick="showArtisanSection('quotes',this)"><span class="nav-icon">📩</span>Demandes de devis<span class="count-badge" id="artisan-quotes-badge" style="display:none">0</span></button>
       <button class="nav-item" onclick="showArtisanSection('reviews',this)"><span class="nav-icon">⭐</span>Avis clients</button>
+      <button class="nav-item" onclick="openAppInfo()"><span class="nav-icon">📱</span>Application et site</button>
       <button class="nav-item" onclick="toggleLang()"><span class="nav-icon">🌐</span><span data-lang-btn>عربي</span></button>
     </nav>
     <div class="sidebar-logout">
@@ -2394,6 +2437,13 @@ html[dir=rtl] .card-photo-count { inset-inline-end:auto; left:10px; }
     </div>
     <input class="share-link" id="share-link" readonly onclick="this.select()">
     <div class="ask-actions"><button type="button" class="ask-cancel" onclick="closeShare()">Fermer</button></div>
+  </div>
+</div>
+<div class="ask-modal" id="app-modal" onclick="if(event.target===this)closeAppInfo()">
+  <div class="ask-box share-box app-box" role="dialog" aria-modal="true">
+    <div class="share-title">M3alam sur votre téléphone</div>
+    <div class="ap-stack" data-app-block></div>
+    <div class="ask-actions"><button type="button" class="ask-cancel" onclick="closeAppInfo()">Fermer</button></div>
   </div>
 </div>
 <div class="ask-modal" id="ask-modal">
@@ -4224,6 +4274,7 @@ function setLang(l) {
   renderLandingCats();
   renderLandingFeatured();
   showLandingStats();
+  renderAppBlocks();
   if (document.getElementById('page-user').classList.contains('active')) sortAndRender();
   if (currentDetailArtisan && document.getElementById('detail-modal').classList.contains('open')) openDetail(currentDetailArtisan.id, true);
   ['home-metier', 'home-city', 'search-metier', 'search-city', 'pf-metier', 'pf-city', 'reg-city', 'q-city'].forEach(id => {
@@ -4329,6 +4380,14 @@ const AR = {
   'Votre page M3alam':'صفحتك على M3alam',
   'Envoyez ce lien à vos clients : ils verront vos réalisations, vos avis et pourront vous demander un devis':'أرسل هذا الرابط لزبنائك: سيرون أعمالك وآراء زبنائك ويمكنهم طلب عرض سعر',
   'Copier':'نسخ', 'Partager sur WhatsApp':'مشاركة عبر واتساب', 'Voir ma page':'عرض صفحتي',
+  // ── Application Android et adresse du site
+  'Application et site':'التطبيق والموقع', 'M3alam sur votre téléphone':'M3alam على هاتفك', 'Application Android':'تطبيق أندرويد',
+  'Gratuite · Android 5 et plus':'مجاني · أندرويد 5 فما فوق', "Télécharger l'application":'تحميل التطبيق',
+  "Ouvrez ensuite le fichier téléchargé et acceptez l'installation.":'افتح بعد ذلك الملف الذي تم تحميله واقبل التثبيت.',
+  "Vous utilisez l'application M3alam":'أنت تستعمل تطبيق M3alam',
+  "Sur iPhone, l'application Android ne s'installe pas : utilisez le site.":'على الآيفون لا يمكن تثبيت تطبيق أندرويد: استعمل الموقع.',
+  'Adresse de téléchargement':'رابط التحميل', 'Adresse du site':'عنوان الموقع',
+  'Sur iPhone, ordinateur ou tablette':'على الآيفون أو الحاسوب أو اللوحة', 'Envoyer sur WhatsApp':'إرسال عبر واتساب',
   'Demandez un avis à vos clients satisfaits':'اطلب رأي زبنائك الراضين',
   'Les avis rassurent les nouveaux clients et font monter votre profil dans les résultats':'الآراء تطمئن الزبناء الجدد وترفع ملفك في نتائج البحث',
   'Demander un avis':'اطلب رأياً', "Enregistrez d'abord votre profil":'احفظ ملفك أولاً',
@@ -5569,6 +5628,74 @@ function closeShare(fromNav) {
   if (fromNav !== true) navClose('share');
 }
 
+// Application Android et adresse du site (accueil, pied de page, menu de l'espace artisan)
+const APP_PAGE = PUBLIC_SITE + 'app/';   // page de téléchargement : l'adresse courte à donner
+const APK_URL = 'https://github.com/drfpmeknes/M3alam/releases/download/android/M3alam.apk';
+const IN_APP = /M3alamApp\//.test(navigator.userAgent) || !!window.M3alamAndroid;
+const IS_IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const shortUrl = u => u.replace(/^https?:\/\//, '').replace(/\/$/, '');
+function appShareText() {
+  return currentLang === 'ar'
+    ? `حمّل تطبيق M3alam المجاني للعثور على حرفي قريب منك: ${APP_PAGE}\nأو استعمل الموقع: ${PUBLIC_SITE}`
+    : `Téléchargez l'application gratuite M3alam pour trouver un artisan près de chez vous : ${APP_PAGE}\nOu utilisez le site : ${PUBLIC_SITE}`;
+}
+function siteShareText() {
+  return currentLang === 'ar'
+    ? `اعثر على حرفي قريب منك على M3alam: ${PUBLIC_SITE}`
+    : `Trouvez un artisan près de chez vous sur M3alam : ${PUBLIC_SITE}`;
+}
+// Textes en français : la traduction arabe se fait comme pour le reste de la page
+const APP_BLOCK_HTML = `
+  <div class="ap-card ap-app">
+    <div class="ap-ic">📱</div>
+    <div class="ap-t">Application Android</div>
+    <div class="ap-sub">Gratuite · Android 5 et plus</div>
+    <a class="ap-dl" data-ap="apk" href="#">⬇️ Télécharger l'application</a>
+    <div class="ap-hint">Ouvrez ensuite le fichier téléchargé et acceptez l'installation.</div>
+    <div class="ap-state ap-in">✅ Vous utilisez l'application M3alam</div>
+    <div class="ap-state ap-ios-note">Sur iPhone, l'application Android ne s'installe pas : utilisez le site.</div>
+    <div class="ap-lbl">Adresse de téléchargement</div>
+    <div class="ap-addr" data-ap="app-addr" dir="ltr" data-no-tr></div>
+    <div class="ap-btns">
+      <button type="button" class="ap-btn" onclick="copyText(APP_PAGE)">📋 Copier le lien</button>
+      <a class="ap-btn wa" data-ap="app-wa" href="#" target="_blank" rel="noopener">💬 Envoyer sur WhatsApp</a>
+    </div>
+  </div>
+  <div class="ap-card ap-site">
+    <div class="ap-ic">🌐</div>
+    <div class="ap-t">Adresse du site</div>
+    <div class="ap-sub">Sur iPhone, ordinateur ou tablette</div>
+    <div class="ap-addr" data-ap="site-addr" dir="ltr" data-no-tr></div>
+    <div class="ap-btns">
+      <button type="button" class="ap-btn" onclick="copyText(PUBLIC_SITE)">📋 Copier le lien</button>
+      <a class="ap-btn wa" data-ap="site-wa" href="#" target="_blank" rel="noopener">💬 Envoyer sur WhatsApp</a>
+    </div>
+  </div>`;
+function renderAppBlocks() {
+  document.querySelectorAll('[data-app-block]').forEach(box => {
+    if (!box.firstElementChild) box.innerHTML = APP_BLOCK_HTML;
+    box.classList.toggle('ap-in-app', IN_APP);
+    box.classList.toggle('ap-ios', IS_IOS && !IN_APP);
+    const q = k => box.querySelector('[data-ap="' + k + '"]');
+    q('apk').href = APK_URL;
+    q('app-addr').textContent = shortUrl(APP_PAGE);
+    q('site-addr').textContent = shortUrl(PUBLIC_SITE);
+    q('app-wa').href = waHref('', appShareText());
+    q('site-wa').href = waHref('', siteShareText());
+  });
+}
+function openAppInfo() {
+  renderAppBlocks();
+  document.getElementById('app-modal').classList.add('open');
+  navOpen('app');
+}
+function closeAppInfo(fromNav) {
+  const m = document.getElementById('app-modal');
+  if (!m.classList.contains('open')) return;
+  m.classList.remove('open');
+  if (fromNav !== true) navClose('app');
+}
+
 // Favoris (enregistrés sur le téléphone, sans compte)
 const FAV_KEY = 'm3alam_favs';
 const _favs = (() => { try { return new Set(JSON.parse(localStorage.getItem(FAV_KEY) || '[]').map(String)); } catch (_) { return new Set(); } })();
@@ -5749,6 +5876,7 @@ window.addEventListener('popstate', () => {
   if (ask && ask.classList.contains('open')) document.getElementById('ask-cancel').click();
   removed.reverse().forEach(l => {
     if (l === 'share') closeShare(true);
+    else if (l === 'app') closeAppInfo(true);
     else if (l === 'photo') closeLightbox(true);
     else if (l === 'detail') closeDetail(true);
     else if (l === 'auth') closeAuth(true);
@@ -5760,6 +5888,7 @@ window.addEventListener('popstate', () => {
   if (_navPending && !--_navPending) navFlush();
 });
 
+renderAppBlocks();
 _trObserver.observe(document.body, { childList: true, subtree: true });
 if (currentLang === 'ar') applyLang();
 // Lien direct vers une fiche (?artisan=…) : la liste des artisans s'affiche derrière la fiche
