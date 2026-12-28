@@ -680,8 +680,16 @@ body {
   cursor:pointer; white-space:nowrap; transition:all 0.2s;
   font-family:'DM Sans',sans-serif;
 }
-.filter-chip:hover { border-color:var(--clay); color:var(--clay); }
+@media (hover:hover) { .filter-chip:hover { border-color:var(--clay); color:var(--clay); } }   /* pas d'effet « collé » après un appui sur téléphone */
 .filter-chip.active { background:var(--clay); border-color:var(--clay); color:white; }
+/* Filtre par secteur (les catégories de métiers de l'accueil) */
+.sector-bar { background:white; border-bottom:1px solid #f0e8df; padding:0 60px 16px; display:flex; flex-wrap:wrap; gap:10px; align-items:center; }
+.sector-bar:empty { display:none; }
+.filters-bar:has(+ .sector-bar:not(:empty)) { border-bottom:none; }
+.sector-chip { gap:7px; }
+.sector-chip .sc-n { min-width:20px; padding:1px 7px; border-radius:10px; background:#f5ede0; color:var(--clay); font-size:.72rem; font-weight:700; text-align:center; }
+.sector-chip.active .sc-n { background:rgba(255,255,255,.25); color:white; }
+@media(max-width:768px){ .sector-bar { padding:0 20px 14px; flex-wrap:nowrap; overflow-x:auto; } }
 
 /* Results */
 .results-section { padding:40px 60px; }
@@ -2104,6 +2112,7 @@ html[dir=rtl] .ap-t { font-family:'Tajawal',sans-serif; font-weight:800; }
     <button class="filter-chip" onclick="setFilter('verified',this)">🏅 Vérifiés</button>
     <button class="filter-chip" onclick="setFilter('exp',this)">🎖️ Expérimentés</button>
   </div>
+  <div class="sector-bar" id="sector-bar"></div>
 
   <div class="search-banner" id="search-banner"></div>
   <div class="results-section">
@@ -3563,15 +3572,71 @@ function acVal(id) {
 
 function searchArtisans() {
   currentFilter='all';
-  document.querySelectorAll('.filter-chip').forEach((c,i)=>c.classList.toggle('active',i===0));
+  document.querySelectorAll('.filters-bar .filter-chip').forEach((c,i)=>c.classList.toggle('active',i===0));
+  sectorFollowsMetier();
   applyFilter();
 }
 
 function setFilter(f,el){
   currentFilter=f;
-  document.querySelectorAll('.filter-chip').forEach(c=>c.classList.remove('active'));
+  document.querySelectorAll('.filters-bar .filter-chip').forEach(c=>c.classList.remove('active'));
   el.classList.add('active');
   applyFilter();
+}
+
+// Secteur (catégorie de métiers) : le dernier choix l'emporte
+// - un métier d'un autre secteur remet le secteur à « Tous les secteurs » ;
+// - un secteur choisi efface un métier qui n'en fait pas partie.
+function sectorFollowsMetier() {
+  if (!currentCategory) return;
+  const m = acVal('search-metier'), r = m && SMART.resolve('metier', m);
+  if (r && r.cat !== currentCategory) currentCategory = '';
+}
+function setSector(cat) {
+  currentCategory = cat || '';
+  if (currentCategory) {
+    const m = acVal('search-metier'), r = m && SMART.resolve('metier', m);
+    if (m && (!r || r.cat !== currentCategory)) acSetValue('search-metier', '');
+    if (currentFilter === 'favs') {   // les favoris ignorent la recherche : on revient à « Tous »
+      currentFilter = 'all';
+      document.querySelectorAll('.filters-bar .filter-chip').forEach((c, i) => c.classList.toggle('active', i === 0));
+    }
+  }
+  applyFilter();
+}
+function sectorOf(a) { const r = SMART.resolve('metier', a.metier); return (r && r.cat) || ''; }
+function chipOk(a) {
+  switch (currentFilter) {
+    case 'top':       return getAvgRating(a.id) >= 4;
+    case 'available': return !!a.available;
+    case 'cheap':     return !!(a.rate && a.rate <= 150);
+    case 'verified':  return !!a.verified;
+    case 'exp':       return a.exp === '5-10 ans' || a.exp === 'Plus de 10 ans';
+    default:          return true;
+  }
+}
+// Un bouton par secteur où il y a des artisans (avec la ville et le filtre choisis), les plus fournis d'abord
+function renderSectorChips() {
+  const bar = document.getElementById('sector-bar'); if (!bar) return;
+  if (!DB.artisans.length) { bar.innerHTML = ''; return; }
+  const city = acVal('search-city'), counts = {};
+  DB.artisans.forEach(a => {
+    if (!SMART.matches('ville', city, a.city) || !chipOk(a)) return;
+    const c = sectorOf(a); if (c) counts[c] = (counts[c] || 0) + 1;
+  });
+  const order = Object.keys(METIERS_MAP);
+  const cats = order.filter(c => counts[c] || c === currentCategory)
+    .sort((x, y) => (counts[y] || 0) - (counts[x] || 0) || order.indexOf(x) - order.indexOf(y));
+  const chip = (cat, label, n) => `<button type="button" class="filter-chip sector-chip${cat === currentCategory ? ' active' : ''}" data-cat="${esc(cat)}" onclick="setSector(${jsArg(cat)})">${label}${n == null ? '' : `<span class="sc-n">${n}</span>`}</button>`;
+  bar.innerHTML = `<span class="filter-label">${esc(tr('Secteur'))} :</span>` + chip('', esc(tr('Tous les secteurs')), null)
+    + cats.map(c => { const m = c.match(/^(\S+)\s+(.*)$/) || [null, '🔧', c]; return chip(c, esc(m[1]) + ' ' + esc(tr(m[2])), counts[c] || 0); }).join('');
+  // Téléphone : la rangée défile seule pour montrer le secteur choisi (sans faire bouger la page)
+  const act = bar.querySelector('.sector-chip.active');
+  if (act && bar.scrollWidth > bar.clientWidth + 1) {
+    const br = bar.getBoundingClientRect(), r = act.getBoundingClientRect(), m = 20;
+    if (r.left < br.left + m) bar.scrollLeft -= br.left + m - r.left;
+    else if (r.right > br.right - m) bar.scrollLeft += r.right - (br.right - m);
+  }
 }
 
 function artisanMatchesSearch(a, metier, city) {
@@ -3592,7 +3657,7 @@ function updateSearchBanner(metier, city) {
       parts.push(`« ${esc(txt)} » → <strong>${esc(displayName(type, r.fr))}</strong>`);
   };
   fix('metier', metier); fix('ville', city);
-  if (currentCategory) parts.push(`${tr('Catégorie')} : <strong>${esc(tr(currentCategory.replace(/^\S+\s+/, '')))}</strong> <a href="#" onclick="event.preventDefault();currentCategory='';applyFilter()">✕</a>`);
+  if (currentCategory) parts.push(`${tr('Secteur')} : <strong>${esc(tr(currentCategory.replace(/^\S+\s+/, '')))}</strong> <a href="#" onclick="event.preventDefault();setSector('')">✕</a>`);
   if (!parts.length) {
     const vals = [[ 'metier', metier ], [ 'ville', city ]].filter(x => x[1]).map(([t, v]) => `<strong>${esc(displayName(t, v))}</strong>`);
     if (vals.length) parts.push(vals.join(' · '));
@@ -3604,17 +3669,13 @@ function updateSearchBanner(metier, city) {
 function applyFilter(){
   const metier = acVal('search-metier');
   const city   = acVal('search-city');
-  let base = DB.artisans.filter(a => artisanMatchesSearch(a, metier, city));
-  switch(currentFilter){
-    case 'top':       base=base.filter(a=>getAvgRating(a.id)>=4); break;
-    case 'available': base=base.filter(a=>a.available); break;
-    case 'cheap':     base=base.filter(a=>a.rate && a.rate<=150); break;
-    case 'verified':  base=base.filter(a=>a.verified); break;
-    case 'exp':       base=base.filter(a=>a.exp==='5-10 ans'||a.exp==='Plus de 10 ans'); break;
-    case 'favs':      base=DB.artisans.filter(a=>isFav(a.id)); break;   // tous les favoris, quelle que soit la recherche
-  }
+  // « Favoris » : tous les favoris, quelle que soit la recherche
+  const base = currentFilter === 'favs'
+    ? DB.artisans.filter(a => isFav(a.id))
+    : DB.artisans.filter(a => artisanMatchesSearch(a, metier, city) && chipOk(a));
   displayedArtisans=base;
   updateSearchBanner(metier, city);
+  renderSectorChips();
   sortAndRender();
 }
 
@@ -4275,7 +4336,7 @@ function setLang(l) {
   renderLandingFeatured();
   showLandingStats();
   renderAppBlocks();
-  if (document.getElementById('page-user').classList.contains('active')) sortAndRender();
+  if (document.getElementById('page-user').classList.contains('active')) applyFilter();
   if (currentDetailArtisan && document.getElementById('detail-modal').classList.contains('open')) openDetail(currentDetailArtisan.id, true);
   ['home-metier', 'home-city', 'search-metier', 'search-city', 'pf-metier', 'pf-city', 'reg-city', 'q-city'].forEach(id => {
     const h = document.getElementById(id), i = document.getElementById(id + '-input');
@@ -4380,6 +4441,8 @@ const AR = {
   'Votre page M3alam':'صفحتك على M3alam',
   'Envoyez ce lien à vos clients : ils verront vos réalisations, vos avis et pourront vous demander un devis':'أرسل هذا الرابط لزبنائك: سيرون أعمالك وآراء زبنائك ويمكنهم طلب عرض سعر',
   'Copier':'نسخ', 'Partager sur WhatsApp':'مشاركة عبر واتساب', 'Voir ma page':'عرض صفحتي',
+  // ── Filtre par secteur (page de recherche)
+  'Secteur':'القطاع', 'Tous les secteurs':'كل القطاعات',
   // ── Application Android et adresse du site
   'Application et site':'التطبيق والموقع', 'M3alam sur votre téléphone':'M3alam على هاتفك', 'Application Android':'تطبيق أندرويد',
   'Gratuite · Android 5 et plus':'مجاني · أندرويد 5 فما فوق', "Télécharger l'application":'تحميل التطبيق',
@@ -5033,7 +5096,7 @@ function acClear(id) {
   if (hidden) hidden.value = '';
   if (btn) btn.classList.remove('visible');
   acClose(id);
-  if (id === 'search-metier' || id === 'search-city') { currentCategory = ''; searchArtisans(); }
+  if (id === 'search-metier' || id === 'search-city') searchArtisans();
 }
 
 // Sélection d'un item
@@ -5047,7 +5110,7 @@ function acSelect(id, value) {
   if (btn) btn.classList.add('visible');
   acClose(id);
   if (id === 'pf-metier') renderSkills(value, []);
-  if (id === 'search-metier' || id === 'search-city') { currentCategory = ''; searchArtisans(); }
+  if (id === 'search-metier' || id === 'search-city') searchArtisans();
 }
 
 // Pré-remplir un champ depuis le code
