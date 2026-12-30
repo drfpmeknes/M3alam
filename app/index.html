@@ -55,6 +55,12 @@ html[dir=rtl] h1 { font-family:'Tajawal',sans-serif; font-weight:800; }
 .in-app .ok, .ios .ios-msg { display:block; }
 .desk { display:none; }
 .desktop .desk { display:block; }
+/* Sur ordinateur : QR code à scanner avec le téléphone Android (il ouvre cette page) */
+.qr-box { display:none; align-items:center; gap:16px; text-align:start; background:#fdf8f2; border:1px solid #f0e3d2; border-radius:18px; padding:14px; margin-bottom:18px; }
+.desktop .qr-box { display:flex; }
+.qr { width:148px; height:148px; flex:none; border-radius:10px; }
+.qr-t { font-size:.95rem; line-height:1.55; color:#6b5a4c; }
+.qr-t b { color:var(--earth); }
 .site { display:flex; align-items:center; gap:12px; margin-top:16px; background:white; border-radius:18px; padding:16px 18px; text-decoration:none; color:var(--earth); box-shadow:0 4px 18px rgba(61,43,31,.08); }
 .site b { display:block; }
 .site small { color:var(--muted); direction:ltr; unicode-bidi:isolate; }
@@ -77,6 +83,10 @@ html[dir=rtl] .site .arrow { transform:scaleX(-1); }
 
 <main class="box">
   <div class="card" id="carte">
+    <div class="qr-box">
+      <img class="qr" src="../assets/qr-app.svg" width="148" height="148" alt="QR code">
+      <div class="qr-t" data-t="qr"><b>Scannez ce code</b> avec l'appareil photo de votre téléphone Android : cette page s'ouvrira sur le téléphone.</div>
+    </div>
     <a class="dl" id="dl" href="https://github.com/drfpmeknes/M3alam/releases/download/android/M3alam.apk">⬇️ <span data-t="dl">Télécharger l'application</span></a>
     <div class="meta" data-t="meta">Gratuite · Android 5 et plus</div>
     <div class="state ok" data-t="ok">✅ Vous utilisez déjà l'application M3alam.</div>
@@ -117,6 +127,7 @@ const AR = {
   e2: '<b>افتح الملف</b> M3alam.apk (من الإشعار، أو من مجلد «التنزيلات»).',
   e3: '<b>اسمح بالتثبيت</b>: سيطلب منك الهاتف السماح للمتصفح بتثبيت التطبيقات. فعّل الخيار، ثم ارجع واضغط على «تثبيت».',
   echec: 'إذا لم يتم التثبيت، احذف تطبيق M3alam القديم ثم أعد المحاولة.',
+  qr: '<b>امسح هذا الرمز</b> بكاميرا هاتفك الأندرويد: ستُفتح هذه الصفحة على الهاتف.',
   pc: 'أنت على حاسوب؟ افتح هذا العنوان على هاتفك الأندرويد: <b dir="ltr">drfpmeknes.github.io/M3alam/app</b>',
   site: 'فتح الموقع',
   direct: 'الرابط المباشر للملف:',
