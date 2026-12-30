@@ -1240,6 +1240,18 @@ html[dir=rtl] .sf-label { font-size:.8rem; }
 }
 .lp-chip:hover { background:var(--clay); border-color:var(--clay); transform:translateY(-2px); }
 .lp-hint { color:rgba(255,255,255,.45); font-size:.82rem; margin-top:18px; }
+/* Bouton « Télécharger l'application Android » du haut de l'accueil (masqué sur iPhone et dans l'application) */
+.lp-appdl { margin-top:26px; display:flex; justify-content:center; }
+.lp-appdl-m { display:none; }
+@media(max-width:768px){ .lp-appdl-d { display:none; } .lp-appdl-m { display:flex; margin-top:20px; } }
+.lp-appdl.off { display:none; }
+.lp-appdl-btn { display:inline-flex; align-items:center; gap:12px; padding:10px 22px 10px 16px; border-radius:16px; background:rgba(0,0,0,.25); border:1px solid rgba(240,200,120,.5); color:white; text-decoration:none; text-align:start; backdrop-filter:blur(6px); transition:transform .2s, background .2s, border-color .2s; }
+@media (hover:hover) { .lp-appdl-btn:hover { background:rgba(212,168,83,.2); border-color:var(--gold2); transform:translateY(-2px); } }
+.lp-appdl-ic { font-size:1.7rem; line-height:1; }
+.lp-appdl-txt { display:flex; flex-direction:column; gap:3px; line-height:1.2; }
+.lp-appdl-txt b { font-size:1rem; font-weight:700; }
+.lp-appdl-txt small { font-size:.75rem; color:var(--gold2); }
+html[dir=rtl] .lp-appdl-btn { padding:10px 16px 10px 22px; }
 .lp-fade { opacity:0; transform:translateY(18px); animation:lpIn .8s cubic-bezier(.2,.8,.2,1) forwards; animation-delay:var(--d,0s); }
 @keyframes lpIn { to { opacity:1; transform:none; } }
 .lp-stats {
@@ -1669,6 +1681,12 @@ html[dir=rtl] .ap-t { font-family:'Tajawal',sans-serif; font-weight:800; }
         </div>
         <button class="btn-search" onclick="goSearch()">🔍 Rechercher</button>
       </div>
+      <div class="lp-appdl lp-appdl-m lp-fade" style="--d:.35s">
+        <a class="lp-appdl-btn" href="app/">
+          <span class="lp-appdl-ic" aria-hidden="true">📱</span>
+          <span class="lp-appdl-txt"><b>Télécharger l'application Android</b><small>Gratuite · Android 5 et plus</small></span>
+        </a>
+      </div>
 
       <div class="lp-popular lp-fade" style="--d:.4s">
         <span class="lp-popular-lbl">Populaire :</span>
@@ -1680,6 +1698,12 @@ html[dir=rtl] .ap-t { font-family:'Tajawal',sans-serif; font-weight:800; }
         <button class="lp-chip" onclick="quickSearch('Maçon')">🧱 Maçon</button>
       </div>
       <div class="lp-hint lp-fade" style="--d:.5s">✨ Recherche intelligente : tapez même avec une faute ou en arabe — « mekness », « سباك », « casa »…</div>
+      <div class="lp-appdl lp-appdl-d lp-fade" style="--d:.6s">
+        <a class="lp-appdl-btn" href="app/">
+          <span class="lp-appdl-ic" aria-hidden="true">📱</span>
+          <span class="lp-appdl-txt"><b>Télécharger l'application Android</b><small>Gratuite · Android 5 et plus</small></span>
+        </a>
+      </div>
     </div>
 
     <div class="lp-stats">
@@ -4446,6 +4470,7 @@ const AR = {
   // ── Application Android et adresse du site
   'Application et site':'التطبيق والموقع', 'M3alam sur votre téléphone':'M3alam على هاتفك', 'Application Android':'تطبيق أندرويد',
   'Gratuite · Android 5 et plus':'مجاني · أندرويد 5 فما فوق', "Télécharger l'application":'تحميل التطبيق',
+  "Télécharger l'application Android":'تحميل تطبيق أندرويد',
   "Ouvrez ensuite le fichier téléchargé et acceptez l'installation.":'افتح بعد ذلك الملف الذي تم تحميله واقبل التثبيت.',
   "Vous utilisez l'application M3alam":'أنت تستعمل تطبيق M3alam',
   "Sur iPhone, l'application Android ne s'installe pas : utilisez le site.":'على الآيفون لا يمكن تثبيت تطبيق أندرويد: استعمل الموقع.',
@@ -5735,6 +5760,7 @@ const APP_BLOCK_HTML = `
     </div>
   </div>`;
 function renderAppBlocks() {
+  document.querySelectorAll('.lp-appdl').forEach(e => e.classList.toggle('off', IN_APP || IS_IOS));
   document.querySelectorAll('[data-app-block]').forEach(box => {
     if (!box.firstElementChild) box.innerHTML = APP_BLOCK_HTML;
     box.classList.toggle('ap-in-app', IN_APP);
